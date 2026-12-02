@@ -2,7 +2,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import type { FormEvent, CSSProperties } from "react";
+import type { FormEvent } from "react";
 import { supabase } from "../../lib/supabase";
 
 type PaymentStatus = "Unpaid" | "Partially Paid" | "Paid";
@@ -63,34 +63,35 @@ export default function AdminPage() {
   const [busy, setBusy] = useState(false);
   const [savingPayment, setSavingPayment] = useState<string | null>(null);
 
-  const inputStyle: CSSProperties = {
+  const cardStyle = {
+    background: "#fffefa",
+    border: "1px solid #e6dfd2",
+    borderRadius: 5,
+    padding: 20,
+    marginBottom: 16,
+    boxShadow: "0 8px 25px rgba(16,29,53,.035)",
+  } as const;
+
+  const inputStyle = {
     width: "100%",
     padding: 13,
-    border: "1px solid #d8dfeb",
-    borderRadius: 7,
-    background: "white",
-    marginTop: 6,
-    color: "#17243b",
-    boxSizing: "border-box",
+    border: "1px solid #dcd5c8",
+    borderRadius: 3,
+    background: "#fffefa",
+    marginTop: 7,
+    color: "#101d35",
+    boxSizing: "border-box" as const,
   };
 
-  const cardStyle: CSSProperties = {
-    background: "white",
-    border: "1px solid #e0e6f0",
-    borderRadius: 12,
-    padding: 18,
-    marginBottom: 15,
-  };
-
-  const buttonStyle: CSSProperties = {
-    background: "#1749a4",
-    color: "white",
-    border: 0,
-    borderRadius: 7,
+  const buttonStyle = {
+    background: "#c9a66b",
+    color: "#101d35",
+    border: "1px solid #c9a66b",
+    borderRadius: 3,
     padding: "12px 18px",
     cursor: "pointer",
-    fontWeight: 700,
-  };
+    fontWeight: 800,
+  } as const;
 
   async function loadOrders() {
     if (!supabase) {
@@ -108,11 +109,13 @@ export default function AdminPage() {
       return;
     }
 
-    setOrders((data || []).map((order: any) => ({
-      ...order,
-      payment_status: order.payment_status || "Unpaid",
-      amount_paid: Number(order.amount_paid || 0),
-    })) as Order[]);
+    setOrders(
+      (data || []).map((order: any) => ({
+        ...order,
+        payment_status: order.payment_status || "Unpaid",
+        amount_paid: Number(order.amount_paid || 0),
+      })) as Order[]
+    );
 
     setMessage("");
   }
@@ -299,6 +302,16 @@ export default function AdminPage() {
     setMessage("Payment record saved successfully.");
   }
 
+  function updateLocalPayment(id: string, amount: number) {
+    setOrders((current) =>
+      current.map((order) =>
+        order.id === id
+          ? { ...order, amount_paid: amount }
+          : order
+      )
+    );
+  }
+
   async function deleteOrder(id: string) {
     if (!supabase) return;
 
@@ -314,16 +327,6 @@ export default function AdminPage() {
     } else {
       await loadOrders();
     }
-  }
-
-  function updateLocalPayment(id: string, amount: number) {
-    setOrders((current) =>
-      current.map((order) =>
-        order.id === id
-          ? { ...order, amount_paid: amount }
-          : order
-      )
-    );
   }
 
   function generateReceipt(order: Order) {
@@ -364,13 +367,12 @@ export default function AdminPage() {
             margin: auto;
           }
           .header {
-            background: #1749a4;
+            background: #101d35;
             color: white;
             padding: 24px;
-            border-radius: 10px;
+            border-bottom: 4px solid #c9a66b;
           }
           h1 { margin: 0 0 8px; }
-          .muted { color: #667085; }
           table {
             width: 100%;
             border-collapse: collapse;
@@ -395,11 +397,10 @@ export default function AdminPage() {
             color: #667085;
           }
           .print {
-            background: #1749a4;
-            color: white;
+            background: #c9a66b;
+            color: #101d35;
             padding: 13px 20px;
             border: 0;
-            border-radius: 7px;
             margin-top: 25px;
             font-size: 16px;
           }
@@ -416,7 +417,7 @@ export default function AdminPage() {
         </div>
 
         <h2>ORDER RECEIPT</h2>
-        <p><b>Receipt / Order number:</b> ${escapeHtml(order.order_number)}</p>
+        <p><b>Order number:</b> ${escapeHtml(order.order_number)}</p>
         <p><b>Date:</b> ${escapeHtml(new Date(order.created_at).toLocaleString())}</p>
 
         <hr>
@@ -534,66 +535,97 @@ export default function AdminPage() {
       0
     );
 
+  const unpaidBalance = orders
+    .filter((order) => order.status !== "Cancelled")
+    .reduce(
+      (sum, order) =>
+        sum + Math.max(
+          0,
+          Number(order.estimated_amount || 0) -
+          Number(order.amount_paid || 0)
+        ),
+      0
+    );
+
   if (!user) {
     return (
-      <main
-        style={{
-          minHeight: "100vh",
-          background: "#f4f7fc",
-          padding: 22,
-          color: "#17243b",
-        }}
-      >
-        <div style={{ maxWidth: 480, margin: "45px auto" }}>
+      <main className="adminLoginPage">
+        <div style={{ maxWidth: 460, margin: "55px auto" }}>
           <a
             href="/"
-            style={{
-              color: "#1749a4",
-              fontWeight: 900,
-              textDecoration: "none",
-            }}
+            className="luxuryLogo"
+            style={{ color: "white" }}
           >
-            GENTU'S DRY CLEANERS
+            GENTU'S
+            <span>DRY CLEANERS</span>
           </a>
 
-          <section style={{ marginTop: 45 }}>
-            <p style={{ color: "#1749a4", fontWeight: 800 }}>
+          <section style={{ marginTop: 70 }}>
+            <p className="goldEyebrow">
               SECURE BUSINESS MANAGEMENT
             </p>
 
-            <h1 style={{ fontSize: 36, marginBottom: 8 }}>
-              Admin sign in
+            <h1 style={{
+              fontFamily: "'Playfair Display', Georgia, serif",
+              fontSize: 43,
+              fontWeight: 500,
+              lineHeight: 1.1,
+              margin: "18px 0",
+            }}>
+              Welcome <em style={{ color: "#e7d2a7" }}>back.</em>
             </h1>
 
-            <p style={{ color: "#667085" }}>
-              Sign in with your authorized admin account.
+            <p style={{ color: "#c2cad4", lineHeight: 1.8 }}>
+              Sign in to manage Gentu's Dry Cleaners,
+              customer orders and payments.
             </p>
           </section>
 
           <form
             onSubmit={login}
-            style={{ ...cardStyle, padding: 24, marginTop: 25 }}
+            style={{
+              background: "#fffefa",
+              border: "1px solid rgba(201,166,107,.4)",
+              padding: 27,
+              marginTop: 28,
+            }}
           >
-            <label>
-              <b>Admin email</b>
+            <h2 style={{
+              fontFamily: "'Playfair Display', Georgia, serif",
+              fontWeight: 500,
+              color: "#101d35",
+              marginTop: 0,
+              fontSize: 26,
+            }}>
+              Admin sign in
+            </h2>
+
+            <label style={{ display: "block", marginTop: 20 }}>
+              <b style={{ color: "#101d35", fontSize: 12 }}>
+                Admin email
+              </b>
               <input
                 type="email"
                 required
                 autoComplete="username"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
+                placeholder="Enter your admin email"
                 style={inputStyle}
               />
             </label>
 
             <label style={{ display: "block", marginTop: 20 }}>
-              <b>Password</b>
+              <b style={{ color: "#101d35", fontSize: 12 }}>
+                Password
+              </b>
               <input
                 type="password"
                 required
                 autoComplete="current-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
+                placeholder="Enter your password"
                 style={inputStyle}
               />
             </label>
@@ -604,11 +636,11 @@ export default function AdminPage() {
               style={{
                 ...buttonStyle,
                 width: "100%",
-                marginTop: 22,
+                marginTop: 24,
                 opacity: busy ? 0.6 : 1,
               }}
             >
-              {busy ? "Signing in..." : "Sign in"}
+              {busy ? "Signing in..." : "Sign in to dashboard ↗"}
             </button>
 
             <button
@@ -618,10 +650,10 @@ export default function AdminPage() {
               style={{
                 width: "100%",
                 marginTop: 14,
-                padding: 10,
-                background: "transparent",
+                padding: 12,
                 border: 0,
-                color: "#1749a4",
+                background: "transparent",
+                color: "#244b83",
                 fontWeight: 700,
                 cursor: "pointer",
               }}
@@ -633,8 +665,10 @@ export default function AdminPage() {
               <p
                 role="alert"
                 style={{
-                  color: "#b42318",
-                  marginTop: 15,
+                  background: "#fff0ee",
+                  color: "#a43d3d",
+                  padding: 12,
+                  fontSize: 12,
                   overflowWrap: "anywhere",
                 }}
               >
@@ -643,8 +677,13 @@ export default function AdminPage() {
             )}
           </form>
 
-          <p style={{ color: "#667085", fontSize: 12 }}>
-            Authorized business owners only.
+          <p style={{
+            color: "#aeb8c5",
+            fontSize: 11,
+            textAlign: "center",
+            marginTop: 30,
+          }}>
+            AUTHORIZED BUSINESS OWNERS ONLY
           </p>
         </div>
       </main>
@@ -652,52 +691,47 @@ export default function AdminPage() {
   }
 
   return (
-    <main
-      style={{
-        minHeight: "100vh",
-        background: "#f4f7fc",
-        padding: 20,
-        color: "#17243b",
-      }}
-    >
-      <div style={{ maxWidth: 1100, margin: "auto" }}>
-        <header
-          style={{
+    <main className="adminPage">
+      <div style={{ maxWidth: 1160, margin: "auto" }}>
+        <header style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          flexWrap: "wrap",
+          gap: 15,
+          padding: "18px 0",
+          borderBottom: "1px solid #ded7ca",
+        }}>
+          <a href="/" className="luxuryLogo">
+            GENTU'S
+            <span>BUSINESS MANAGEMENT</span>
+          </a>
+
+          <div style={{
             display: "flex",
-            justifyContent: "space-between",
             alignItems: "center",
-            flexWrap: "wrap",
             gap: 12,
-            padding: "15px 0",
-            borderBottom: "1px solid #dce5f7",
-          }}
-        >
-          <b style={{ color: "#1749a4", fontSize: 19 }}>
-            GENTU'S ADMIN
-          </b>
-
-          <div>
-            <span style={{ fontSize: 12, marginRight: 12 }}>
-              {user}
-            </span>
-
+            flexWrap: "wrap",
+          }}>
+            <span style={{ fontSize: 12 }}>{user}</span>
             <button onClick={logout} style={buttonStyle}>
               Sign out
             </button>
           </div>
         </header>
 
-        <section style={{ padding: "35px 0 20px" }}>
-          <p style={{ color: "#1749a4", fontWeight: 800 }}>
-            BUSINESS MANAGEMENT
-          </p>
-
-          <h1 style={{ fontSize: 34, margin: "8px 0" }}>
+        <section style={{ padding: "40px 0 25px" }}>
+          <p className="goldEyebrow">BUSINESS OVERVIEW</p>
+          <h1 style={{
+            fontFamily: "'Playfair Display', Georgia, serif",
+            fontSize: 43,
+            fontWeight: 500,
+            margin: "12px 0",
+          }}>
             Order dashboard
           </h1>
-
-          <p style={{ color: "#667085" }}>
-            Manage your customer laundry orders.
+          <p style={{ color: "#78808a", fontSize: 14 }}>
+            Welcome to your Gentu's business management space.
           </p>
 
           <button onClick={loadOrders} style={buttonStyle}>
@@ -709,10 +743,11 @@ export default function AdminPage() {
           <p
             role="status"
             style={{
-              color: "#1749a4",
-              background: "#eaf1ff",
-              padding: 12,
-              borderRadius: 8,
+              background: "#f0eee8",
+              color: "#244b83",
+              padding: 13,
+              borderLeft: "3px solid #c9a66b",
+              fontSize: 13,
               overflowWrap: "anywhere",
             }}
           >
@@ -720,19 +755,14 @@ export default function AdminPage() {
           </p>
         )}
 
-        <section
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fit,minmax(150px,1fr))",
-            gap: 12,
-          }}
-        >
+        <section style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit,minmax(170px,1fr))",
+          gap: 14,
+        }}>
           {[
             ["Total orders", orders.length],
-            [
-              "New orders",
-              orders.filter((o) => o.status === "New").length,
-            ],
+            ["New orders", orders.filter((o) => o.status === "New").length],
             [
               "In progress",
               orders.filter((o) =>
@@ -740,32 +770,56 @@ export default function AdminPage() {
               ).length,
             ],
             ["Estimated value", money(totalValue)],
+            ["Outstanding", money(unpaidBalance)],
           ].map(([label, value]) => (
             <article key={String(label)} style={cardStyle}>
-              <small style={{ color: "#667085" }}>{label}</small>
-              <h2 style={{ margin: "10px 0 0", fontSize: 25 }}>
+              <small style={{
+                color: "#78808a",
+                fontSize: 11,
+              }}>
+                {label}
+              </small>
+              <h2 style={{
+                fontSize: 25,
+                margin: "12px 0 0",
+                fontWeight: 700,
+              }}>
                 {value}
               </h2>
             </article>
           ))}
         </section>
 
-        <section style={{ marginTop: 35 }}>
-          <h2>Customer orders</h2>
+        <section style={{ marginTop: 40 }}>
+          <div style={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            flexWrap: "wrap",
+            gap: 15,
+          }}>
+            <div>
+              <p className="goldEyebrow">CUSTOMER MANAGEMENT</p>
+              <h2 style={{
+                fontFamily: "'Playfair Display', Georgia, serif",
+                fontSize: 30,
+                fontWeight: 500,
+              }}>
+                Customer orders
+              </h2>
+            </div>
+          </div>
 
-          <label
-            htmlFor="order-search"
-            style={{
-              display: "block",
-              fontWeight: 700,
-              marginTop: 15,
-            }}
-          >
+          <label style={{
+            display: "block",
+            fontWeight: 700,
+            fontSize: 12,
+            marginTop: 15,
+          }}>
             Search customer orders
           </label>
 
           <input
-            id="order-search"
             type="search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -773,22 +827,19 @@ export default function AdminPage() {
             style={inputStyle}
           />
 
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center",
-              flexWrap: "wrap",
-              gap: 12,
-              marginTop: 18,
-            }}
-          >
-            <p style={{ color: "#667085", margin: 0 }}>
+          <div style={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            flexWrap: "wrap",
+            gap: 12,
+            margin: "18px 0",
+          }}>
+            <p style={{ color: "#78808a", fontSize: 12 }}>
               Showing {filteredOrders.length} of {orders.length} orders
             </p>
 
             <select
-              aria-label="Filter orders by status"
               value={filter}
               onChange={(e) => setFilter(e.target.value)}
               style={{ ...inputStyle, width: "auto", minWidth: 150 }}
@@ -805,11 +856,9 @@ export default function AdminPage() {
           {filteredOrders.length === 0 ? (
             <article style={cardStyle}>
               <h3>No matching orders found</h3>
-              <p style={{ color: "#667085" }}>
-                Try another customer name, phone number, order number
-                or status filter.
+              <p style={{ color: "#78808a" }}>
+                Try another search or status filter.
               </p>
-
               {(search || filter !== "All") && (
                 <button
                   onClick={() => {
@@ -818,7 +867,7 @@ export default function AdminPage() {
                   }}
                   style={buttonStyle}
                 >
-                  Clear search and filters
+                  Clear filters
                 </button>
               )}
             </article>
@@ -830,86 +879,71 @@ export default function AdminPage() {
 
               return (
                 <article key={order.id} style={cardStyle}>
-                  <div
-                    style={{
-                      display: "flex",
-                      justifyContent: "space-between",
-                      flexWrap: "wrap",
-                      gap: 12,
-                    }}
-                  >
+                  <div style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "flex-start",
+                    flexWrap: "wrap",
+                    gap: 12,
+                  }}>
                     <div>
                       <h3 style={{ margin: 0 }}>
                         {order.customer_name}
                       </h3>
-                      <small style={{ color: "#667085" }}>
+                      <small style={{ color: "#78808a" }}>
                         {order.order_number} ·{" "}
                         {new Date(order.created_at).toLocaleString()}
                       </small>
                     </div>
-
-                    <strong style={{ fontSize: 21 }}>
+                    <strong style={{
+                      fontSize: 22,
+                      color: "#244b83",
+                    }}>
                       {money(total)}
                     </strong>
                   </div>
 
-                  <p style={{ lineHeight: 1.8 }}>
-                    <b>Phone:</b> {order.customer_phone}
-                    <br />
-                    <b>Service:</b> {order.service}
-                    <br />
-                    <b>Collection:</b> {order.collection_method}
-                    <br />
-                    <b>Items:</b> {order.total_items}
-                    <br />
-                    <b>Address:</b>{" "}
-                    {order.customer_address || "Not provided"}
+                  <p style={{ lineHeight: 1.9, fontSize: 13 }}>
+                    <b>Phone:</b> {order.customer_phone}<br />
+                    <b>Service:</b> {order.service}<br />
+                    <b>Collection:</b> {order.collection_method}<br />
+                    <b>Items:</b> {order.total_items}<br />
+                    <b>Address:</b> {order.customer_address || "Not provided"}
                   </p>
 
-                  <div
-                    style={{
-                      background: "#f3f6fb",
-                      padding: 12,
-                      borderRadius: 7,
-                    }}
-                  >
+                  <div style={{
+                    padding: 14,
+                    background: "#f3f0e8",
+                    borderRadius: 3,
+                    fontSize: 13,
+                  }}>
                     <b>Clothes ordered</b>
-                    <p style={{ marginBottom: 0 }}>
+                    <p>
                       {(order.items || [])
-                        .map(
-                          (item) => `${item.name} × ${item.quantity}`
-                        )
+                        .map((item) => `${item.name} × ${item.quantity}`)
                         .join(" · ")}
                     </p>
                   </div>
 
                   {order.preferred_date && (
-                    <p>
-                      <b>Preferred date:</b> {order.preferred_date}
-                    </p>
+                    <p><b>Preferred date:</b> {order.preferred_date}</p>
                   )}
 
                   {order.special_instructions && (
-                    <p>
-                      <b>Instructions:</b> {order.special_instructions}
-                    </p>
+                    <p><b>Instructions:</b> {order.special_instructions}</p>
                   )}
 
-                  <div
-                    style={{
-                      marginTop: 20,
-                      padding: 15,
-                      background: "#f3f6fb",
-                      borderRadius: 9,
-                    }}
-                  >
-                    <h3 style={{ marginTop: 0 }}>Payment tracking</h3>
+                  <div style={{
+                    padding: 18,
+                    marginTop: 18,
+                    background: "#f8f6f0",
+                    border: "1px solid #e6dfd2",
+                  }}>
+                    <h3>Payment tracking</h3>
 
-                    <p>
-                      <b>Total amount:</b> {money(total)}
-                    </p>
+                    <p><b>Total amount:</b> {money(total)}</p>
 
-                    <label style={{ display: "block" }}>
+                    <label style={{ display: "block", fontSize: 12 }}>
                       <b>Amount paid (₦)</b>
                       <input
                         type="number"
@@ -918,10 +952,7 @@ export default function AdminPage() {
                         step="0.01"
                         value={paid}
                         onChange={(e) =>
-                          updateLocalPayment(
-                            order.id,
-                            Number(e.target.value)
-                          )
+                          updateLocalPayment(order.id, Number(e.target.value))
                         }
                         style={inputStyle}
                       />
@@ -929,23 +960,21 @@ export default function AdminPage() {
 
                     <p>
                       <b>Outstanding balance:</b>{" "}
-                      <span style={{ color: balance > 0 ? "#b42318" : "#067647" }}>
+                      <strong style={{
+                        color: balance > 0 ? "#a43d3d" : "#267653",
+                      }}>
                         {money(balance)}
-                      </span>
+                      </strong>
                     </p>
 
                     <p>
-                      <b>Payment status:</b>{" "}
-                      <strong>{order.payment_status || "Unpaid"}</strong>
+                      <b>Payment status:</b> {order.payment_status || "Unpaid"}
                     </p>
 
                     <button
                       onClick={() => savePayment(order)}
                       disabled={savingPayment === order.id}
-                      style={{
-                        ...buttonStyle,
-                        opacity: savingPayment === order.id ? 0.6 : 1,
-                      }}
+                      style={buttonStyle}
                     >
                       {savingPayment === order.id
                         ? "Saving..."
@@ -953,17 +982,17 @@ export default function AdminPage() {
                     </button>
                   </div>
 
-                  <div
-                    style={{
-                      display: "flex",
-                      flexWrap: "wrap",
-                      alignItems: "center",
-                      gap: 12,
-                      marginTop: 18,
-                    }}
-                  >
-                    <label>
-                      <b>Order status: </b>
+                  <div style={{
+                    display: "flex",
+                    flexWrap: "wrap",
+                    alignItems: "center",
+                    gap: 10,
+                    marginTop: 18,
+                    paddingTop: 18,
+                    borderTop: "1px solid #e6dfd2",
+                  }}>
+                    <label style={{ fontSize: 12, fontWeight: 700 }}>
+                      Order status
                       <select
                         value={order.status}
                         onChange={(e) =>
@@ -990,7 +1019,9 @@ export default function AdminPage() {
                       onClick={() => sendReceiptWhatsApp(order)}
                       style={{
                         ...buttonStyle,
-                        background: "#128c4a",
+                        background: "#267653",
+                        color: "white",
+                        borderColor: "#267653",
                       }}
                     >
                       Send receipt on WhatsApp
@@ -999,10 +1030,9 @@ export default function AdminPage() {
                     <button
                       onClick={() => deleteOrder(order.id)}
                       style={{
-                        background: "#fff1f0",
-                        color: "#b42318",
-                        border: 0,
-                        borderRadius: 7,
+                        background: "#fff0ee",
+                        color: "#a43d3d",
+                        border: "1px solid #eed2cc",
                         padding: 12,
                         cursor: "pointer",
                       }}
