@@ -1,7 +1,7 @@
-
 "use client";
 
 import { useMemo, useState } from "react";
+import type { FormEvent } from "react";
 import { supabase } from "../lib/supabase";
 
 const items = [
@@ -24,6 +24,9 @@ const items = [
   ["Complete Agbada with Starch", 2000],
   ["Cap or Head Warm", 500],
 ] as const;
+
+const money = (value: number) =>
+  `₦${value.toLocaleString("en-NG")}`;
 
 export default function Home() {
   const [counts, setCounts] = useState<number[]>(
@@ -62,7 +65,7 @@ export default function Home() {
     }));
   }
 
-  async function submit(e: React.FormEvent) {
+  async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
 
     if (!total) {
@@ -80,9 +83,7 @@ export default function Home() {
     setSending(true);
     setNotice("");
 
-    const orderNumber = `GT-${Date.now()
-      .toString()
-      .slice(-8)}`;
+    const orderNumber = `GT-${Date.now().toString().slice(-8)}`;
 
     const selected = items
       .map(([name], index) => ({
@@ -92,26 +93,23 @@ export default function Home() {
       .filter((item) => item.quantity > 0);
 
     try {
-      const { error } = await supabase
-        .from("orders")
-        .insert({
-          order_number: orderNumber,
-          customer_name: form.name,
-          customer_phone: form.phone,
-          customer_address: form.address,
-          service: form.service,
-          collection_method: form.collection,
-          preferred_date: form.date || null,
-          special_instructions: form.notes,
-          items: selected,
-          total_items: total,
-          estimated_amount: amount,
-          status: "New",
-        });
+      const { error } = await supabase.from("orders").insert({
+        order_number: orderNumber,
+        customer_name: form.name,
+        customer_phone: form.phone,
+        customer_address: form.address,
+        service: form.service,
+        collection_method: form.collection,
+        preferred_date: form.date || null,
+        special_instructions: form.notes,
+        items: selected,
+        total_items: total,
+        estimated_amount: amount,
+        status: "New",
+      });
 
       if (error) {
         setNotice("Could not save your order: " + error.message);
-        setSending(false);
         return;
       }
 
@@ -130,7 +128,7 @@ export default function Home() {
         `Preferred date: ${form.date || "Not specified"}`,
         `Clothes (${total} items):`,
         lines,
-        `Estimated amount: ₦${amount.toLocaleString("en-NG")}`,
+        `Estimated amount: ${money(amount)}`,
         `Notes: ${form.notes || "None"}`,
         "Pickup and delivery charges are not included.",
       ].join("\n");
@@ -150,7 +148,18 @@ export default function Home() {
           "_blank"
         );
       }
-    } catch (error) {
+
+      setCounts(items.map(() => 0));
+      setForm({
+        name: "",
+        phone: "",
+        address: "",
+        service: "Wash & Iron",
+        collection: "Pickup",
+        date: "",
+        notes: "",
+      });
+    } catch {
       setNotice(
         "Something went wrong while submitting your order. Please try again."
       );
@@ -160,199 +169,228 @@ export default function Home() {
   }
 
   return (
-    <>
-      <header className="wrap nav">
-        <a className="logo" href="#">
+    <div className="luxurySite">
+      <div className="announcement">
+        PREMIUM LAUNDRY CARE · AMULOKO, IBADAN
+      </div>
+
+      <header className="luxuryNav">
+        <a className="luxuryLogo" href="#">
           GENTU'S
+          <span>DRY CLEANERS</span>
         </a>
 
-        <nav className="navlinks">
-          <a href="#services">Services</a>
+        <nav>
+          <a href="#services">Our services</a>
+          <a href="#prices">Price list</a>
           <a href="#order">Place an order</a>
           <a href="#contact">Contact</a>
         </nav>
 
-        <a className="btn" href="#order">
-          Book laundry
+        <a className="goldButton navBook" href="#order">
+          Book a service <span>↗</span>
         </a>
       </header>
 
       <main>
-        <section className="hero">
-          <div className="wrap">
-            <div className="eyebrow">
-              Gentu's Dry Cleaners · Premium laundry & dry cleaning
+        <section className="luxuryHero">
+          <div className="heroGlow" />
+          <div className="heroContent">
+            <div className="goldEyebrow">
+              THE GENTU'S STANDARD OF CARE
             </div>
 
             <h1>
-              LOOK SHARP.
+              Every fabric
               <br />
-              LIVE FRESH.
+              deserves <em>the best.</em>
             </h1>
 
             <p>
-              Premium dry cleaning and care for your finest clothes.
-              Tell us what you're bringing, choose your quantities
-              and send your order in minutes.
+              Thoughtful laundry care, beautifully finished.
+              From everyday essentials to your finest garments,
+              we help you look sharp and live fresh.
             </p>
 
-            <div className="heroActions">
-              <a className="btn light" href="#order">
-                Place an order ↗
+            <div className="heroButtons">
+              <a href="#order" className="goldButton">
+                Book your laundry <span>↗</span>
               </a>
-
-              <a
-                className="btn"
-                style={{ border: "1px solid #555" }}
-                href="#contact"
-              >
-                Contact us
+              <a href="#services" className="outlineButton">
+                Discover our services
               </a>
             </div>
+
+            <div className="heroFootnote">
+              <span>✦</span> CLEAN CARE. FRESH CONFIDENCE.
+            </div>
+          </div>
+
+          <div className="heroSideNote">
+            <span>01 — 04</span>
+            <span>CARE · QUALITY · CONFIDENCE</span>
           </div>
         </section>
 
-        <section className="section wrap" id="services">
-          <div className="eyebrow">What we do</div>
+        <section className="trustStrip">
+          <div><span>✦</span> Care for every fabric</div>
+          <div><span>✦</span> Clear, upfront pricing</div>
+          <div><span>✦</span> Convenient ordering</div>
+          <div><span>✦</span> Personal attention</div>
+        </section>
 
-          <h2>Care for every fabric.</h2>
+        <section className="luxurySection" id="services">
+          <div className="sectionHeading">
+            <div className="goldEyebrow">THE ART OF FRESH</div>
+            <h2>Care that makes<br /><em>a difference.</em></h2>
+            <p>
+              Your clothes deserve more than a wash.
+              They deserve attention, care and a beautiful finish.
+            </p>
+          </div>
 
-          <p className="muted">
-            Choose the service that suits your clothes.
-          </p>
-
-          <div className="cards">
-            <article className="card">
-              <div style={{ fontSize: 26 }}>✦</div>
+          <div className="serviceGrid">
+            <article className="serviceCard serviceOne">
+              <span className="serviceNumber">01</span>
+              <div className="serviceIcon">✧</div>
               <h3>Wash & Iron</h3>
-              <p className="muted">
-                Everyday clothing washed, dried and neatly pressed.
-              </p>
+              <p>Freshly washed clothing, carefully dried and neatly pressed.</p>
+              <a href="#order">Book this service ↗</a>
             </article>
 
-            <article className="card">
-              <div style={{ fontSize: 26 }}>◈</div>
+            <article className="serviceCard serviceTwo">
+              <span className="serviceNumber">02</span>
+              <div className="serviceIcon">◇</div>
               <h3>Dry Cleaning</h3>
-              <p className="muted">
-                Special care for suits, dresses and delicate garments.
-              </p>
+              <p>Special attention for suits, dresses and delicate garments.</p>
+              <a href="#order">Book this service ↗</a>
             </article>
 
-            <article className="card">
-              <div style={{ fontSize: 26 }}>⌂</div>
-              <h3>Pickup & Delivery</h3>
-              <p className="muted">
-                Arrange a convenient collection or drop off your clothes.
-              </p>
+            <article className="serviceCard serviceThree">
+              <span className="serviceNumber">03</span>
+              <div className="serviceIcon">✦</div>
+              <h3>Wash, Dry & Fold</h3>
+              <p>Everyday laundry returned fresh, folded and ready to wear.</p>
+              <a href="#order">Book this service ↗</a>
             </article>
           </div>
         </section>
 
-        <section className="section wrap" id="order">
-          <div className="eyebrow">Online booking</div>
+        <section className="priceBand" id="prices">
+          <div>
+            <div className="goldEyebrow">HONEST PRICING</div>
+            <h2>Beautiful care.<br /><em>Clear prices.</em></h2>
+            <p>Explore our current laundry price list before placing your order.</p>
+            <a className="goldButton" href="#order">Start an order ↗</a>
+          </div>
 
-          <h2>Place your laundry order.</h2>
+          <div className="priceList">
+            {items.map(([name, price]) => (
+              <div className="priceRow" key={name}>
+                <span>{name}</span>
+                <strong>{money(price)}</strong>
+              </div>
+            ))}
+          </div>
+        </section>
 
-          <p className="muted">
-            Select your clothes and enter your contact details.
-          </p>
+        <section className="luxurySection orderSection" id="order">
+          <div className="sectionHeading">
+            <div className="goldEyebrow">A FEW SIMPLE STEPS</div>
+            <h2>Your laundry,<br /><em>beautifully handled.</em></h2>
+            <p>
+              Select your garments, tell us how to reach you
+              and submit your order.
+            </p>
+          </div>
 
-          <form onSubmit={submit} className="order">
-            <div className="panel">
-              <h3 style={{ marginTop: 0 }}>
-                1. Select your clothes
-              </h3>
-
-              <p className="muted" style={{ fontSize: 13 }}>
-                Choose the quantity for each item.
-              </p>
-
-              {items.map(([name, price], index) => (
-                <div className="item" key={name}>
-                  <div>
-                    <b>{name}</b>
-                    <small>
-                      ₦{price.toLocaleString("en-NG")} / item
-                    </small>
-                  </div>
-
-                  <div className="qty">
-                    <button
-                      type="button"
-                      aria-label={`Remove one ${name}`}
-                      onClick={() =>
-                        setCounts((previous) =>
-                          previous.map((value, i) =>
-                            i === index
-                              ? Math.max(0, value - 1)
-                              : value
-                          )
-                        )
-                      }
-                    >
-                      −
-                    </button>
-
-                    <strong>{counts[index]}</strong>
-
-                    <button
-                      type="button"
-                      aria-label={`Add one ${name}`}
-                      onClick={() =>
-                        setCounts((previous) =>
-                          previous.map((value, i) =>
-                            i === index ? value + 1 : value
-                          )
-                        )
-                      }
-                    >
-                      +
-                    </button>
-                  </div>
+          <form onSubmit={submit} className="luxuryOrder">
+            <div className="orderPanel">
+              <div className="panelHeading">
+                <span>01</span>
+                <div>
+                  <h3>Select your garments</h3>
+                  <p>Choose the quantity of each item.</p>
                 </div>
-              ))}
+              </div>
+
+              <div className="garmentList">
+                {items.map(([name, price], index) => (
+                  <div className="garmentRow" key={name}>
+                    <div>
+                      <strong>{name}</strong>
+                      <small>{money(price)} / item</small>
+                    </div>
+
+                    <div className="quantityControl">
+                      <button
+                        type="button"
+                        aria-label={`Remove one ${name}`}
+                        onClick={() =>
+                          setCounts((previous) =>
+                            previous.map((value, i) =>
+                              i === index ? Math.max(0, value - 1) : value
+                            )
+                          )
+                        }
+                      >−</button>
+                      <strong>{counts[index]}</strong>
+                      <button
+                        type="button"
+                        aria-label={`Add one ${name}`}
+                        onClick={() =>
+                          setCounts((previous) =>
+                            previous.map((value, i) =>
+                              i === index ? value + 1 : value
+                            )
+                          )
+                        }
+                      >+</button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <div className="selectionSummary">
+                <span>{total} garments selected</span>
+                <strong>{money(amount)}</strong>
+              </div>
             </div>
 
-            <aside className="panel">
-              <h3 style={{ marginTop: 0 }}>
-                2. Your details
-              </h3>
+            <aside className="orderPanel detailsPanel">
+              <div className="panelHeading">
+                <span>02</span>
+                <div>
+                  <h3>Your details</h3>
+                  <p>How can we get in touch with you?</p>
+                </div>
+              </div>
 
-              <label className="field">
+              <label className="luxuryField">
                 <span>Full name *</span>
-                <input
-                  required
-                  value={form.name}
+                <input required value={form.name}
                   onChange={(e) => update("name", e.target.value)}
-                  placeholder="Your name"
-                />
+                  placeholder="Enter your full name" />
               </label>
 
-              <label className="field">
+              <label className="luxuryField">
                 <span>Phone number *</span>
-                <input
-                  required
-                  value={form.phone}
+                <input required value={form.phone}
                   onChange={(e) => update("phone", e.target.value)}
-                  placeholder="+234..."
-                />
+                  placeholder="+234..." />
               </label>
 
-              <label className="field">
+              <label className="luxuryField">
                 <span>Address</span>
-                <input
-                  value={form.address}
+                <input value={form.address}
                   onChange={(e) => update("address", e.target.value)}
-                  placeholder="Your address"
-                />
+                  placeholder="Your address" />
               </label>
 
-              <label className="field">
+              <label className="luxuryField">
                 <span>Laundry service</span>
-                <select
-                  value={form.service}
-                  onChange={(e) => update("service", e.target.value)}
-                >
+                <select value={form.service}
+                  onChange={(e) => update("service", e.target.value)}>
                   <option>Wash & Iron</option>
                   <option>Dry Cleaning</option>
                   <option>Wash, Dry & Fold</option>
@@ -360,145 +398,81 @@ export default function Home() {
                 </select>
               </label>
 
-              <label className="field">
-                <span>How will you bring your clothes?</span>
-                <select
-                  value={form.collection}
-                  onChange={(e) => update("collection", e.target.value)}
-                >
+              <label className="luxuryField">
+                <span>Collection method</span>
+                <select value={form.collection}
+                  onChange={(e) => update("collection", e.target.value)}>
                   <option>Pickup</option>
                   <option>Drop-off</option>
                   <option>Delivery</option>
                 </select>
               </label>
 
-              <label className="field">
+              <label className="luxuryField">
                 <span>Preferred date</span>
-                <input
-                  type="date"
-                  value={form.date}
-                  onChange={(e) => update("date", e.target.value)}
-                />
+                <input type="date" value={form.date}
+                  onChange={(e) => update("date", e.target.value)} />
               </label>
 
-              <label className="field">
+              <label className="luxuryField">
                 <span>Special instructions</span>
-                <textarea
-                  rows={3}
-                  value={form.notes}
+                <textarea rows={3} value={form.notes}
                   onChange={(e) => update("notes", e.target.value)}
-                  placeholder="Any stains, delicate fabrics or other notes?"
-                />
+                  placeholder="Tell us about stains or delicate fabrics..." />
               </label>
 
-              <div
-                style={{
-                  borderTop: "1px solid #eee",
-                  paddingTop: 18,
-                  marginTop: 18,
-                }}
-              >
-                <div
-                  style={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                    fontSize: 13,
-                    color: "#666",
-                  }}
-                >
-                  <span>Total clothes</span>
-                  <b>{total} items</b>
+              <div className="checkoutBox">
+                <div>
+                  <span>Total garments</span>
+                  <strong>{total}</strong>
                 </div>
-
-                <div
-                  style={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                    alignItems: "center",
-                    margin: "12px 0 18px",
-                  }}
-                >
+                <div className="checkoutTotal">
                   <span>Estimated total</span>
-                  <span className="total">
-                    ₦{amount.toLocaleString("en-NG")}
-                  </span>
+                  <strong>{money(amount)}</strong>
                 </div>
 
-                <button
-                  className="btn"
-                  type="submit"
-                  disabled={sending || !supabase}
-                  style={{
-                    width: "100%",
-                    opacity: sending || !supabase ? 0.6 : 1,
-                  }}
-                >
-                  {sending
-                    ? "Submitting order…"
-                    : "Submit laundry order ↗"}
+                <button className="goldButton checkoutButton"
+                  type="submit" disabled={sending || !supabase}>
+                  {sending ? "Submitting order..." : "Submit laundry order ↗"}
                 </button>
 
-                <p className="muted" style={{ fontSize: 11 }}>
-                  Prices are based on Gentu's current price list.
+                <small>
                   Pickup and delivery charges are not included.
-                </p>
+                  Final amount may be confirmed by our team.
+                </small>
 
-                {notice && (
-                  <p
-                    role="status"
-                    style={{
-                      fontSize: 12,
-                      background: "#f2f2f0",
-                      padding: 12,
-                      borderRadius: 5,
-                    }}
-                  >
-                    {notice}
-                  </p>
-                )}
+                {notice && <p className="orderNotice" role="status">{notice}</p>}
               </div>
             </aside>
           </form>
         </section>
 
-        <section className="section wrap" id="contact">
-          <div
-            className="panel"
-            style={{
-              background: "#111",
-              color: "#fff",
-              border: 0,
-            }}
-          >
-            <div className="eyebrow">We're here to help</div>
-
-            <h2>Questions about your laundry?</h2>
-
-            <p style={{ color: "#bbb" }}>
-              Contact Gentu's Dry Cleaners by phone or WhatsApp
-              to ask about services, prices and collection.
-            </p>
-
-            <p style={{ fontWeight: 700 }}>
-              Call us: +234 812 875 0911 · Serving Amuloko,
-              Ifedapo, Ibadan and environs.
-            </p>
+        <section className="contactBanner" id="contact">
+          <div className="goldEyebrow">PERSONAL SERVICE, EVERY TIME</div>
+          <h2>Ready for a fresher<br /><em>kind of care?</em></h2>
+          <p>
+            Speak with our team about your laundry, prices
+            and collection arrangements.
+          </p>
+          <a className="goldButton" href="tel:+2348128750911">
+            Call +234 812 875 0911 ↗
+          </a>
+          <div className="contactLocation">
+            AMULOKO · IFEDAPO · IBADAN AND ENVIRONS
           </div>
         </section>
       </main>
 
-      <footer className="footer">
-        <div className="wrap">
-          <div className="logo">GENTU'S DRY CLEANERS</div>
-
-          <p>Clean care. Fresh confidence.</p>
-
-          <p>
-            © {new Date().getFullYear()} Gentu's Dry Cleaners.
-            All rights reserved.
-          </p>
-        </div>
+      <footer className="luxuryFooter">
+        <a className="luxuryLogo" href="#">
+          GENTU'S
+          <span>DRY CLEANERS</span>
+        </a>
+        <p>Clean care. Fresh confidence.</p>
+        <small>
+          © {new Date().getFullYear()} Gentu's Dry Cleaners. All rights reserved.
+        </small>
       </footer>
-    </>
+    </div>
   );
 }
