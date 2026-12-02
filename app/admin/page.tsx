@@ -36,6 +36,7 @@ const statuses = [
 export default function AdminPage() {
   const [orders, setOrders] = useState<Order[]>([]);
   const [filter, setFilter] = useState("All");
+  const [search, setSearch] = useState("");
   const [user, setUser] = useState<string | null>(null);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -50,6 +51,7 @@ export default function AdminPage() {
     background: "white",
     marginTop: 6,
     color: "#17243b",
+    boxSizing: "border-box",
   };
 
   const cardStyle: CSSProperties = {
@@ -96,9 +98,7 @@ export default function AdminPage() {
       return;
     }
 
-    // Explicitly narrow the nullable client for nested functions.
     const client = supabase as NonNullable<typeof supabase>;
-
     let active = true;
 
     async function checkSession() {
@@ -179,8 +179,7 @@ export default function AdminPage() {
     const { error } = await supabase.auth.resetPasswordForEmail(
       email.trim(),
       {
-        redirectTo:
-          `${window.location.origin}/admin/reset-password`,
+        redirectTo: `${window.location.origin}/admin/reset-password`,
       }
     );
 
@@ -240,13 +239,30 @@ export default function AdminPage() {
     }
   }
 
-  const filteredOrders = useMemo(
-    () =>
-      filter === "All"
-        ? orders
-        : orders.filter((order) => order.status === filter),
-    [filter, orders]
-  );
+  const filteredOrders = useMemo(() => {
+    const query = search.trim().toLowerCase();
+    const phoneQuery = query.replace(/\D/g, "");
+
+    return orders.filter((order) => {
+      const matchesStatus =
+        filter === "All" || order.status === filter;
+
+      const name = (order.customer_name || "").toLowerCase();
+      const orderNumber = (order.order_number || "").toLowerCase();
+      const phone = (order.customer_phone || "").toLowerCase();
+      const phoneDigits = phone.replace(/\D/g, "");
+
+      const matchesSearch =
+        !query ||
+        name.includes(query) ||
+        orderNumber.includes(query) ||
+        phone.includes(query) ||
+        (phoneQuery.length > 0 &&
+          phoneDigits.includes(phoneQuery));
+
+      return matchesStatus && matchesSearch;
+    });
+  }, [orders, filter, search]);
 
   const totalValue = orders
     .filter((order) => order.status !== "Cancelled")
@@ -475,6 +491,28 @@ export default function AdminPage() {
         </section>
 
         <section style={{ marginTop: 35 }}>
+          <h2>Customer orders</h2>
+
+          <label
+            htmlFor="order-search"
+            style={{
+              display: "block",
+              fontWeight: 700,
+              marginTop: 15,
+            }}
+          >
+            Search customer orders
+          </label>
+
+          <input
+            id="order-search"
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search name, phone number or order number..."
+            style={inputStyle}
+          />
+
           <div
             style={{
               display: "flex",
@@ -482,14 +520,18 @@ export default function AdminPage() {
               alignItems: "center",
               flexWrap: "wrap",
               gap: 12,
+              marginTop: 18,
             }}
           >
-            <h2>Customer orders</h2>
+            <p style={{ color: "#667085", margin: 0 }}>
+              Showing {filteredOrders.length} of {orders.length} orders
+            </p>
 
             <select
+              aria-label="Filter orders by status"
               value={filter}
               onChange={(e) => setFilter(e.target.value)}
-              style={{ ...inputStyle, width: "auto" }}
+              style={{ ...inputStyle, width: "auto", minWidth: 150 }}
             >
               <option value="All">All orders</option>
               {statuses.map((status) => (
@@ -502,10 +544,23 @@ export default function AdminPage() {
 
           {filteredOrders.length === 0 ? (
             <article style={cardStyle}>
-              <h3>No orders found</h3>
+              <h3>No matching orders found</h3>
               <p style={{ color: "#667085" }}>
-                Customer orders will appear here when submitted.
+                Try another customer name, phone number, order number
+                or status filter.
               </p>
+
+              {(search || filter !== "All") && (
+                <button
+                  onClick={() => {
+                    setSearch("");
+                    setFilter("All");
+                  }}
+                  style={buttonStyle}
+                >
+                  Clear search and filters
+                </button>
+              )}
             </article>
           ) : (
             filteredOrders.map((order) => (
