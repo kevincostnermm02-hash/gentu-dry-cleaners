@@ -5,6 +5,8 @@ import { useEffect, useMemo, useState } from "react";
 import type { FormEvent, CSSProperties } from "react";
 import { supabase } from "../../lib/supabase";
 
+type PaymentStatus = "Unpaid" | "Partially Paid" | "Paid";
+
 type Order = {
   id: string;
   order_number: string;
@@ -20,6 +22,8 @@ type Order = {
   total_items: number;
   estimated_amount: number;
   status: string;
+  payment_status: PaymentStatus;
+  amount_paid: number;
 };
 
 const statuses = [
@@ -33,6 +37,21 @@ const statuses = [
   "Cancelled",
 ];
 
+const money = (amount: number) =>
+  `₦${Number(amount || 0).toLocaleString("en-NG")}`;
+
+const escapeHtml = (value: unknown) =>
+  String(value ?? "").replace(/[&<>"']/g, (char) => {
+    const entities: Record<string, string> = {
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;",
+    };
+    return entities[char];
+  });
+
 export default function AdminPage() {
   const [orders, setOrders] = useState<Order[]>([]);
   const [filter, setFilter] = useState("All");
@@ -42,6 +61,7 @@ export default function AdminPage() {
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  const [savingPayment, setSavingPayment] = useState<string | null>(null);
 
   const inputStyle: CSSProperties = {
     width: "100%",
@@ -88,7 +108,12 @@ export default function AdminPage() {
       return;
     }
 
-    setOrders((data || []) as Order[]);
+    setOrders((data || []).map((order: any) => ({
+      ...order,
+      payment_status: order.payment_status || "Unpaid",
+      amount_paid: Number(order.amount_paid || 0),
+    })) as Order[]);
+
     setMessage("");
   }
 
@@ -157,9 +182,7 @@ export default function AdminPage() {
 
     setBusy(false);
 
-    if (error) {
-      setMessage(error.message);
-    }
+    if (error) setMessage(error.message);
   }
 
   async function forgotPassword() {
@@ -185,13 +208,11 @@ export default function AdminPage() {
 
     setBusy(false);
 
-    if (error) {
-      setMessage(error.message);
-    } else {
-      setMessage(
-        "Password recovery email sent. Check your inbox and spam folder."
-      );
-    }
+    setMessage(
+      error
+        ? error.message
+        : "Password recovery email sent. Check your inbox and spam folder."
+    );
   }
 
   async function logout() {
@@ -222,6 +243,62 @@ export default function AdminPage() {
     }
   }
 
+  async function savePayment(order: Order) {
+    if (!supabase) return;
+
+    const amount = Number(order.amount_paid || 0);
+    const total = Number(order.estimated_amount || 0);
+
+    if (!Number.isFinite(amount) || amount < 0) {
+      setMessage("Enter a valid payment amount.");
+      return;
+    }
+
+    if (amount > total) {
+      setMessage("Amount paid cannot exceed the order total.");
+      return;
+    }
+
+    const paymentStatus: PaymentStatus =
+      amount === 0
+        ? "Unpaid"
+        : amount >= total
+          ? "Paid"
+          : "Partially Paid";
+
+    setSavingPayment(order.id);
+    setMessage("");
+
+    const { error } = await supabase
+      .from("orders")
+      .update({
+        amount_paid: amount,
+        payment_status: paymentStatus,
+      })
+      .eq("id", order.id);
+
+    setSavingPayment(null);
+
+    if (error) {
+      setMessage(error.message);
+      return;
+    }
+
+    setOrders((current) =>
+      current.map((item) =>
+        item.id === order.id
+          ? {
+              ...item,
+              amount_paid: amount,
+              payment_status: paymentStatus,
+            }
+          : item
+      )
+    );
+
+    setMessage("Payment record saved successfully.");
+  }
+
   async function deleteOrder(id: string) {
     if (!supabase) return;
 
@@ -237,6 +314,192 @@ export default function AdminPage() {
     } else {
       await loadOrders();
     }
+  }
+
+  function updateLocalPayment(id: string, amount: number) {
+    setOrders((current) =>
+      current.map((order) =>
+        order.id === id
+          ? { ...order, amount_paid: amount }
+          : order
+      )
+    );
+  }
+
+  function generateReceipt(order: Order) {
+    const total = Number(order.estimated_amount || 0);
+    const paid = Number(order.amount_paid || 0);
+    const balance = Math.max(0, total - paid);
+
+    const itemRows = (order.items || [])
+      .map(
+        (item) => `
+          <tr>
+            <td>${escapeHtml(item.name)}</td>
+            <td>${escapeHtml(item.quantity)}</td>
+          </tr>
+        `
+      )
+      .join("");
+
+    const receiptWindow = window.open("", "_blank");
+
+    if (!receiptWindow) {
+      setMessage("Please allow pop-ups to generate the receipt.");
+      return;
+    }
+
+    receiptWindow.document.write(`
+      <!DOCTYPE html>
+      <html>
+      <head>
+        <title>Gentu Receipt ${escapeHtml(order.order_number)}</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <style>
+          body {
+            font-family: Arial, sans-serif;
+            color: #17243b;
+            padding: 25px;
+            max-width: 650px;
+            margin: auto;
+          }
+          .header {
+            background: #1749a4;
+            color: white;
+            padding: 24px;
+            border-radius: 10px;
+          }
+          h1 { margin: 0 0 8px; }
+          .muted { color: #667085; }
+          table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+          }
+          th, td {
+            padding: 12px 8px;
+            border-bottom: 1px solid #ddd;
+            text-align: left;
+          }
+          .totals {
+            margin-top: 25px;
+            line-height: 2;
+          }
+          .grand {
+            font-size: 22px;
+            font-weight: bold;
+          }
+          .footer {
+            margin-top: 35px;
+            text-align: center;
+            color: #667085;
+          }
+          .print {
+            background: #1749a4;
+            color: white;
+            padding: 13px 20px;
+            border: 0;
+            border-radius: 7px;
+            margin-top: 25px;
+            font-size: 16px;
+          }
+          @media print {
+            .print { display: none; }
+          }
+        </style>
+      </head>
+      <body>
+        <div class="header">
+          <h1>GENTU'S DRY CLEANERS</h1>
+          <p>Clean care. Fresh confidence.</p>
+          <p>Amuloko, Ifedapo, Ibadan</p>
+        </div>
+
+        <h2>ORDER RECEIPT</h2>
+        <p><b>Receipt / Order number:</b> ${escapeHtml(order.order_number)}</p>
+        <p><b>Date:</b> ${escapeHtml(new Date(order.created_at).toLocaleString())}</p>
+
+        <hr>
+
+        <h3>Customer details</h3>
+        <p><b>Name:</b> ${escapeHtml(order.customer_name)}</p>
+        <p><b>Phone:</b> ${escapeHtml(order.customer_phone)}</p>
+        <p><b>Address:</b> ${escapeHtml(order.customer_address || "Not provided")}</p>
+
+        <h3>Order details</h3>
+        <p><b>Service:</b> ${escapeHtml(order.service)}</p>
+        <p><b>Collection:</b> ${escapeHtml(order.collection_method)}</p>
+        <p><b>Order status:</b> ${escapeHtml(order.status)}</p>
+
+        <table>
+          <thead>
+            <tr><th>Clothing item</th><th>Quantity</th></tr>
+          </thead>
+          <tbody>${itemRows}</tbody>
+        </table>
+
+        <div class="totals">
+          <div>Total amount: <b>${money(total)}</b></div>
+          <div>Amount paid: <b>${money(paid)}</b></div>
+          <div>Outstanding balance: <b>${money(balance)}</b></div>
+          <div>Payment status: <b>${escapeHtml(order.payment_status)}</b></div>
+          <div class="grand">TOTAL: ${money(total)}</div>
+        </div>
+
+        <div class="footer">
+          <p>Thank you for choosing Gentu's Dry Cleaners.</p>
+          <p>Look sharp. Live fresh.</p>
+        </div>
+
+        <button class="print" onclick="window.print()">Print / Save as PDF</button>
+      </body>
+      </html>
+    `);
+
+    receiptWindow.document.close();
+  }
+
+  function sendReceiptWhatsApp(order: Order) {
+    const total = Number(order.estimated_amount || 0);
+    const paid = Number(order.amount_paid || 0);
+    const balance = Math.max(0, total - paid);
+
+    const items = (order.items || [])
+      .map((item) => `${item.name} x ${item.quantity}`)
+      .join(", ");
+
+    const receiptMessage = [
+      "GENTU'S DRY CLEANERS",
+      "Clean care. Fresh confidence.",
+      "",
+      "YOUR ORDER RECEIPT",
+      `Order number: ${order.order_number}`,
+      `Customer: ${order.customer_name}`,
+      `Service: ${order.service}`,
+      `Collection: ${order.collection_method}`,
+      `Items: ${items}`,
+      "",
+      `Total amount: ${money(total)}`,
+      `Amount paid: ${money(paid)}`,
+      `Outstanding balance: ${money(balance)}`,
+      `Payment status: ${order.payment_status}`,
+      `Order status: ${order.status}`,
+      "",
+      "Thank you for choosing Gentu's Dry Cleaners.",
+      "Look sharp. Live fresh.",
+    ].join("\n");
+
+    const phone = (order.customer_phone || "").replace(/\D/g, "");
+
+    if (!phone) {
+      setMessage("This customer does not have a valid phone number.");
+      return;
+    }
+
+    window.open(
+      `https://wa.me/${phone}?text=${encodeURIComponent(receiptMessage)}`,
+      "_blank"
+    );
   }
 
   const filteredOrders = useMemo(() => {
@@ -444,10 +707,10 @@ export default function AdminPage() {
 
         {message && (
           <p
-            role="alert"
+            role="status"
             style={{
-              color: "#b42318",
-              background: "#fff1f0",
+              color: "#1749a4",
+              background: "#eaf1ff",
               padding: 12,
               borderRadius: 8,
               overflowWrap: "anywhere",
@@ -476,10 +739,7 @@ export default function AdminPage() {
                 ["Received", "Washing", "Ironing"].includes(o.status)
               ).length,
             ],
-            [
-              "Estimated value",
-              `₦${totalValue.toLocaleString("en-NG")}`,
-            ],
+            ["Estimated value", money(totalValue)],
           ].map(([label, value]) => (
             <article key={String(label)} style={cardStyle}>
               <small style={{ color: "#667085" }}>{label}</small>
@@ -563,133 +823,196 @@ export default function AdminPage() {
               )}
             </article>
           ) : (
-            filteredOrders.map((order) => (
-              <article key={order.id} style={cardStyle}>
-                <div
-                  style={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                    flexWrap: "wrap",
-                    gap: 12,
-                  }}
-                >
-                  <div>
-                    <h3 style={{ margin: 0 }}>
-                      {order.customer_name}
-                    </h3>
-                    <small style={{ color: "#667085" }}>
-                      {order.order_number} ·{" "}
-                      {new Date(order.created_at).toLocaleString()}
-                    </small>
+            filteredOrders.map((order) => {
+              const total = Number(order.estimated_amount || 0);
+              const paid = Number(order.amount_paid || 0);
+              const balance = Math.max(0, total - paid);
+
+              return (
+                <article key={order.id} style={cardStyle}>
+                  <div
+                    style={{
+                      display: "flex",
+                      justifyContent: "space-between",
+                      flexWrap: "wrap",
+                      gap: 12,
+                    }}
+                  >
+                    <div>
+                      <h3 style={{ margin: 0 }}>
+                        {order.customer_name}
+                      </h3>
+                      <small style={{ color: "#667085" }}>
+                        {order.order_number} ·{" "}
+                        {new Date(order.created_at).toLocaleString()}
+                      </small>
+                    </div>
+
+                    <strong style={{ fontSize: 21 }}>
+                      {money(total)}
+                    </strong>
                   </div>
 
-                  <strong style={{ fontSize: 21 }}>
-                    ₦
-                    {Number(order.estimated_amount || 0).toLocaleString(
-                      "en-NG"
-                    )}
-                  </strong>
-                </div>
-
-                <p style={{ lineHeight: 1.8 }}>
-                  <b>Phone:</b> {order.customer_phone}
-                  <br />
-                  <b>Service:</b> {order.service}
-                  <br />
-                  <b>Collection:</b> {order.collection_method}
-                  <br />
-                  <b>Items:</b> {order.total_items}
-                  <br />
-                  <b>Address:</b>{" "}
-                  {order.customer_address || "Not provided"}
-                </p>
-
-                <div
-                  style={{
-                    background: "#f3f6fb",
-                    padding: 12,
-                    borderRadius: 7,
-                  }}
-                >
-                  <b>Clothes ordered</b>
-                  <p style={{ marginBottom: 0 }}>
-                    {(order.items || [])
-                      .map(
-                        (item) => `${item.name} × ${item.quantity}`
-                      )
-                      .join(" · ")}
+                  <p style={{ lineHeight: 1.8 }}>
+                    <b>Phone:</b> {order.customer_phone}
+                    <br />
+                    <b>Service:</b> {order.service}
+                    <br />
+                    <b>Collection:</b> {order.collection_method}
+                    <br />
+                    <b>Items:</b> {order.total_items}
+                    <br />
+                    <b>Address:</b>{" "}
+                    {order.customer_address || "Not provided"}
                   </p>
-                </div>
 
-                {order.preferred_date && (
-                  <p>
-                    <b>Preferred date:</b> {order.preferred_date}
-                  </p>
-                )}
-
-                {order.special_instructions && (
-                  <p>
-                    <b>Instructions:</b> {order.special_instructions}
-                  </p>
-                )}
-
-                <div
-                  style={{
-                    display: "flex",
-                    flexWrap: "wrap",
-                    alignItems: "center",
-                    gap: 12,
-                    marginTop: 18,
-                  }}
-                >
-                  <label>
-                    <b>Status: </b>
-                    <select
-                      value={order.status}
-                      onChange={(e) =>
-                        updateStatus(order.id, e.target.value)
-                      }
-                      style={{ ...inputStyle, width: "auto" }}
-                    >
-                      {statuses.map((status) => (
-                        <option key={status} value={status}>
-                          {status}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-
-                  <a
-                    href={`https://wa.me/${order.customer_phone.replace(
-                      /\D/g,
-                      ""
-                    )}`}
-                    target="_blank"
-                    rel="noreferrer"
+                  <div
                     style={{
-                      ...buttonStyle,
-                      textDecoration: "none",
-                    }}
-                  >
-                    Message customer
-                  </a>
-
-                  <button
-                    onClick={() => deleteOrder(order.id)}
-                    style={{
-                      background: "#fff1f0",
-                      color: "#b42318",
-                      border: 0,
-                      borderRadius: 7,
+                      background: "#f3f6fb",
                       padding: 12,
-                      cursor: "pointer",
+                      borderRadius: 7,
                     }}
                   >
-                    Delete order
-                  </button>
-                </div>
-              </article>
-            ))
+                    <b>Clothes ordered</b>
+                    <p style={{ marginBottom: 0 }}>
+                      {(order.items || [])
+                        .map(
+                          (item) => `${item.name} × ${item.quantity}`
+                        )
+                        .join(" · ")}
+                    </p>
+                  </div>
+
+                  {order.preferred_date && (
+                    <p>
+                      <b>Preferred date:</b> {order.preferred_date}
+                    </p>
+                  )}
+
+                  {order.special_instructions && (
+                    <p>
+                      <b>Instructions:</b> {order.special_instructions}
+                    </p>
+                  )}
+
+                  <div
+                    style={{
+                      marginTop: 20,
+                      padding: 15,
+                      background: "#f3f6fb",
+                      borderRadius: 9,
+                    }}
+                  >
+                    <h3 style={{ marginTop: 0 }}>Payment tracking</h3>
+
+                    <p>
+                      <b>Total amount:</b> {money(total)}
+                    </p>
+
+                    <label style={{ display: "block" }}>
+                      <b>Amount paid (₦)</b>
+                      <input
+                        type="number"
+                        min="0"
+                        max={total}
+                        step="0.01"
+                        value={paid}
+                        onChange={(e) =>
+                          updateLocalPayment(
+                            order.id,
+                            Number(e.target.value)
+                          )
+                        }
+                        style={inputStyle}
+                      />
+                    </label>
+
+                    <p>
+                      <b>Outstanding balance:</b>{" "}
+                      <span style={{ color: balance > 0 ? "#b42318" : "#067647" }}>
+                        {money(balance)}
+                      </span>
+                    </p>
+
+                    <p>
+                      <b>Payment status:</b>{" "}
+                      <strong>{order.payment_status || "Unpaid"}</strong>
+                    </p>
+
+                    <button
+                      onClick={() => savePayment(order)}
+                      disabled={savingPayment === order.id}
+                      style={{
+                        ...buttonStyle,
+                        opacity: savingPayment === order.id ? 0.6 : 1,
+                      }}
+                    >
+                      {savingPayment === order.id
+                        ? "Saving..."
+                        : "Save payment"}
+                    </button>
+                  </div>
+
+                  <div
+                    style={{
+                      display: "flex",
+                      flexWrap: "wrap",
+                      alignItems: "center",
+                      gap: 12,
+                      marginTop: 18,
+                    }}
+                  >
+                    <label>
+                      <b>Order status: </b>
+                      <select
+                        value={order.status}
+                        onChange={(e) =>
+                          updateStatus(order.id, e.target.value)
+                        }
+                        style={{ ...inputStyle, width: "auto" }}
+                      >
+                        {statuses.map((status) => (
+                          <option key={status} value={status}>
+                            {status}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+
+                    <button
+                      onClick={() => generateReceipt(order)}
+                      style={buttonStyle}
+                    >
+                      Generate receipt
+                    </button>
+
+                    <button
+                      onClick={() => sendReceiptWhatsApp(order)}
+                      style={{
+                        ...buttonStyle,
+                        background: "#128c4a",
+                      }}
+                    >
+                      Send receipt on WhatsApp
+                    </button>
+
+                    <button
+                      onClick={() => deleteOrder(order.id)}
+                      style={{
+                        background: "#fff1f0",
+                        color: "#b42318",
+                        border: 0,
+                        borderRadius: 7,
+                        padding: 12,
+                        cursor: "pointer",
+                      }}
+                    >
+                      Delete order
+                    </button>
+                  </div>
+                </article>
+              );
+            })
           )}
         </section>
       </div>
