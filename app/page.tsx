@@ -5,16 +5,24 @@ import { useMemo, useState } from "react";
 import { supabase } from "../lib/supabase";
 
 const items = [
-  ["Shirts", 500],
-  ["T-shirts", 400],
-  ["Trousers", 700],
-  ["Jeans", 800],
-  ["Dresses", 1000],
-  ["Suits", 2000],
-  ["Native wear", 1200],
-  ["Bedsheets", 1500],
-  ["Towels", 500],
-  ["Jackets", 1500],
+  ["Iro & Buba Ankara", 700],
+  ["Iro & Buba Cord", 800],
+  ["Round Neck", 500],
+  ["White Round Neck or Hoodie", 600],
+  ["Shirt", 400],
+  ["Jean", 600],
+  ["Short J", 500],
+  ["Towel", 500],
+  ["Bedsheet with Pillowcases", 2000],
+  ["Duvet", 3000],
+  ["Ladies Gown", 600],
+  ["Suit", 2000],
+  ["Up and Down Native", 1000],
+  ["Up and Down with Starch", 1300],
+  ["Jacket", 1000],
+  ["Complete Agbada", 1700],
+  ["Complete Agbada with Starch", 2000],
+  ["Cap or Head Warm", 500],
 ] as const;
 
 export default function Home() {
@@ -38,12 +46,20 @@ export default function Home() {
   const total = counts.reduce((a, b) => a + b, 0);
 
   const amount = useMemo(
-    () => counts.reduce((a, b, i) => a + b * items[i][1], 0),
+    () =>
+      counts.reduce(
+        (sum, quantity, index) =>
+          sum + quantity * items[index][1],
+        0
+      ),
     [counts]
   );
 
-  function update(k: string, v: string) {
-    setForm((p) => ({ ...p, [k]: v }));
+  function update(key: string, value: string) {
+    setForm((previous) => ({
+      ...previous,
+      [key]: value,
+    }));
   }
 
   async function submit(e: React.FormEvent) {
@@ -64,82 +80,82 @@ export default function Home() {
     setSending(true);
     setNotice("");
 
-    const orderNumber = `GT-${Date.now().toString().slice(-8)}`;
+    const orderNumber = `GT-${Date.now()
+      .toString()
+      .slice(-8)}`;
 
     const selected = items
-      .map(([name], i) => ({
+      .map(([name], index) => ({
         name,
-        quantity: counts[i],
+        quantity: counts[index],
       }))
-      .filter((x) => x.quantity > 0);
+      .filter((item) => item.quantity > 0);
 
-    const { error } = await supabase.from("orders").insert({
-      order_number: orderNumber,
-      customer_name: form.name,
-      customer_phone: form.phone,
-      customer_address: form.address,
-      service: form.service,
-      collection_method: form.collection,
-      preferred_date: form.date || null,
-      special_instructions: form.notes,
-      items: selected,
-      total_items: total,
-      estimated_amount: amount,
-      status: "New",
-    });
+    try {
+      const { error } = await supabase
+        .from("orders")
+        .insert({
+          order_number: orderNumber,
+          customer_name: form.name,
+          customer_phone: form.phone,
+          customer_address: form.address,
+          service: form.service,
+          collection_method: form.collection,
+          preferred_date: form.date || null,
+          special_instructions: form.notes,
+          items: selected,
+          total_items: total,
+          estimated_amount: amount,
+          status: "New",
+        });
 
-    setSending(false);
+      if (error) {
+        setNotice("Could not save your order: " + error.message);
+        setSending(false);
+        return;
+      }
 
-    if (error) {
-      setNotice("Could not save your order: " + error.message);
-      return;
-    }
+      const lines = selected
+        .map((item) => `${item.name}: ${item.quantity}`)
+        .join("\n");
 
-    // Correct WhatsApp formatting: actual line breaks
-    const clothesList = selected
-      .map((x) => `${x.name}: ${x.quantity}`)
-      .join("\n");
+      const message = [
+        "Hello Gentu's Dry Cleaners, I submitted an order.",
+        `Order number: ${orderNumber}`,
+        `Name: ${form.name}`,
+        `Phone: ${form.phone}`,
+        `Address: ${form.address}`,
+        `Service: ${form.service}`,
+        `Collection: ${form.collection}`,
+        `Preferred date: ${form.date || "Not specified"}`,
+        `Clothes (${total} items):`,
+        lines,
+        `Estimated amount: ₦${amount.toLocaleString("en-NG")}`,
+        `Notes: ${form.notes || "None"}`,
+        "Pickup and delivery charges are not included.",
+      ].join("\n");
 
-    const message = [
-      "Hello Gentu's Dry Cleaners!",
-      "",
-      `I have submitted order ${orderNumber}.`,
-      "",
-      "CUSTOMER DETAILS",
-      `Name: ${form.name}`,
-      `Phone: ${form.phone}`,
-      `Address: ${form.address}`,
-      "",
-      "ORDER DETAILS",
-      `Service: ${form.service}`,
-      `Collection: ${form.collection}`,
-      `Preferred date: ${form.date || "Not specified"}`,
-      "",
-      `CLOTHES (${total} items)`,
-      clothesList,
-      "",
-      `Estimated amount: ₦${amount.toLocaleString("en-NG")}`,
-      `Special instructions: ${form.notes || "None"}`,
-      "",
-      "Thank you!",
-      "Gentu's Dry Cleaners",
-    ].join("\n");
+      setNotice(
+        `Thank you! Order ${orderNumber} has been saved successfully.`
+      );
 
-    setNotice(
-      `Thank you! Order ${orderNumber} has been saved successfully.`
-    );
+      const whatsappNumber =
+        process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "";
 
-    // Use the WhatsApp number configured in Vercel
-    const number =
-      process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "";
+      if (whatsappNumber) {
+        const cleanNumber = whatsappNumber.replace(/[^\d]/g, "");
 
-    if (number) {
-      const cleanNumber = number.replace(/\D/g, "");
-
-      const whatsappUrl =
-        `https://wa.me/${cleanNumber}?text=${encodeURIComponent(message)}`;
-
-      window.open(whatsappUrl, "_blank");
+        window.open(
+          `https://wa.me/${cleanNumber}?text=${encodeURIComponent(message)}`,
+          "_blank"
+        );
+      }
+    } catch (error) {
+      setNotice(
+        "Something went wrong while submitting your order. Please try again."
+      );
+    } finally {
+      setSending(false);
     }
   }
 
@@ -176,7 +192,7 @@ export default function Home() {
 
             <p>
               Premium dry cleaning and care for your finest clothes.
-              Tell us what you’re bringing, choose your quantities
+              Tell us what you're bringing, choose your quantities
               and send your order in minutes.
             </p>
 
@@ -238,7 +254,7 @@ export default function Home() {
           <h2>Place your laundry order.</h2>
 
           <p className="muted">
-            Count each type of clothing and enter your contact details.
+            Select your clothes and enter your contact details.
           </p>
 
           <form onSubmit={submit} className="order">
@@ -251,12 +267,12 @@ export default function Home() {
                 Choose the quantity for each item.
               </p>
 
-              {items.map(([name, price], i) => (
+              {items.map(([name, price], index) => (
                 <div className="item" key={name}>
                   <div>
                     <b>{name}</b>
                     <small>
-                      ₦{price.toLocaleString("en-NG")} / item · indicative price
+                      ₦{price.toLocaleString("en-NG")} / item
                     </small>
                   </div>
 
@@ -265,9 +281,11 @@ export default function Home() {
                       type="button"
                       aria-label={`Remove one ${name}`}
                       onClick={() =>
-                        setCounts((p) =>
-                          p.map((v, j) =>
-                            j === i ? Math.max(0, v - 1) : v
+                        setCounts((previous) =>
+                          previous.map((value, i) =>
+                            i === index
+                              ? Math.max(0, value - 1)
+                              : value
                           )
                         )
                       }
@@ -275,14 +293,16 @@ export default function Home() {
                       −
                     </button>
 
-                    <strong>{counts[i]}</strong>
+                    <strong>{counts[index]}</strong>
 
                     <button
                       type="button"
                       aria-label={`Add one ${name}`}
                       onClick={() =>
-                        setCounts((p) =>
-                          p.map((v, j) => (j === i ? v + 1 : v))
+                        setCounts((previous) =>
+                          previous.map((value, i) =>
+                            i === index ? value + 1 : value
+                          )
                         )
                       }
                     >
@@ -323,7 +343,7 @@ export default function Home() {
                 <input
                   value={form.address}
                   onChange={(e) => update("address", e.target.value)}
-                  placeholder="Pickup or delivery address"
+                  placeholder="Your address"
                 />
               </label>
 
@@ -419,8 +439,8 @@ export default function Home() {
                 </button>
 
                 <p className="muted" style={{ fontSize: 11 }}>
-                  Prices shown are starter estimates and must be
-                  confirmed by Gentu's Dry Cleaners.
+                  Prices are based on Gentu's current price list.
+                  Pickup and delivery charges are not included.
                 </p>
 
                 {notice && (
@@ -470,7 +490,9 @@ export default function Home() {
       <footer className="footer">
         <div className="wrap">
           <div className="logo">GENTU'S DRY CLEANERS</div>
+
           <p>Clean care. Fresh confidence.</p>
+
           <p>
             © {new Date().getFullYear()} Gentu's Dry Cleaners.
             All rights reserved.
