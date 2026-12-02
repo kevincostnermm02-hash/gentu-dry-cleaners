@@ -1,7 +1,13 @@
 
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import {
+  useEffect,
+  useMemo,
+  useState,
+  type CSSProperties,
+  type FormEvent,
+} from "react";
 import { supabase } from "../../lib/supabase";
 
 type Order = {
@@ -42,9 +48,14 @@ export default function AdminPage() {
   const [busy, setBusy] = useState(false);
 
   async function loadOrders() {
-    if (!supabase) return;
+    const client = supabase;
 
-    const { data, error } = await supabase
+    if (!client) {
+      setMessage("Supabase connection is unavailable.");
+      return;
+    }
+
+    const { data, error } = await client
       .from("orders")
       .select("*")
       .order("created_at", { ascending: false });
@@ -59,21 +70,38 @@ export default function AdminPage() {
   }
 
   useEffect(() => {
-    if (!supabase) {
+    const client = supabase;
+
+    if (!client) {
       setMessage("Supabase environment variables are missing.");
       return;
     }
 
-    supabase.auth.getSession().then(({ data }) => {
+    let active = true;
+
+    async function checkSession() {
+      const { data, error } = await client.auth.getSession();
+
+      if (!active) return;
+
+      if (error) {
+        setMessage(error.message);
+        return;
+      }
+
       if (data.session) {
         setUser(data.session.user.email || "Admin");
-        loadOrders();
+        await loadOrders();
       }
-    });
+    }
+
+    checkSession();
 
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
+    } = client.auth.onAuthStateChange((_event, session) => {
+      if (!active) return;
+
       setUser(session?.user.email || null);
 
       if (session) {
@@ -83,39 +111,85 @@ export default function AdminPage() {
       }
     });
 
-    return () => subscription.unsubscribe();
+    return () => {
+      active = false;
+      subscription.unsubscribe();
+    };
   }, []);
 
-  async function login(e: React.FormEvent) {
+  async function login(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (!supabase) return;
+
+    const client = supabase;
+
+    if (!client) {
+      setMessage("Supabase connection is unavailable.");
+      return;
+    }
 
     setBusy(true);
     setMessage("");
 
-    const { error } = await supabase.auth.signInWithPassword({
-      email,
+    const { error } = await client.auth.signInWithPassword({
+      email: email.trim(),
       password,
     });
 
     setBusy(false);
 
-    if (error) setMessage(error.message);
+    if (error) {
+      setMessage(error.message);
+    }
+  }
+
+  async function forgotPassword() {
+    const client = supabase;
+
+    if (!client) {
+      setMessage("Supabase connection is unavailable.");
+      return;
+    }
+
+    if (!email.trim()) {
+      setMessage("Enter your admin email first.");
+      return;
+    }
+
+    setBusy(true);
+    setMessage("");
+
+    const { error } = await client.auth.resetPasswordForEmail(
+      email.trim(),
+      {
+        redirectTo:
+          `${window.location.origin}/admin/reset-password`,
+      }
+    );
+
+    setBusy(false);
+
+    if (error) {
+      setMessage(error.message);
+    } else {
+      setMessage(
+        "Password recovery email sent. Check your inbox and spam folder."
+      );
+    }
   }
 
   async function logout() {
-    if (supabase) await supabase.auth.signOut();
+    const client = supabase;
+    if (client) await client.auth.signOut();
   }
 
   async function updateStatus(id: string, status: string) {
-    if (!supabase) return;
+    const client = supabase;
 
-    const { error } = await supabase
+    if (!client) return;
+
+    const { error } = await client
       .from("orders")
-      .update({
-        status,
-        updated_at: new Date().toISOString(),
-      })
+      .update({ status })
       .eq("id", id);
 
     if (error) {
@@ -126,14 +200,15 @@ export default function AdminPage() {
   }
 
   async function deleteOrder(id: string) {
-    if (
-      !supabase ||
-      !window.confirm("Delete this order permanently?")
-    ) {
+    const client = supabase;
+
+    if (!client) return;
+
+    if (!window.confirm("Delete this order permanently?")) {
       return;
     }
 
-    const { error } = await supabase
+    const { error } = await client
       .from("orders")
       .delete()
       .eq("id", id);
@@ -156,20 +231,21 @@ export default function AdminPage() {
   const totalValue = orders
     .filter((order) => order.status !== "Cancelled")
     .reduce(
-      (sum, order) => sum + Number(order.estimated_amount),
+      (sum, order) => sum + Number(order.estimated_amount || 0),
       0
     );
 
-  const inputStyle: React.CSSProperties = {
+  const inputStyle: CSSProperties = {
     width: "100%",
     padding: 13,
     border: "1px solid #d8dfeb",
     borderRadius: 7,
     background: "white",
     marginTop: 6,
+    color: "#17243b",
   };
 
-  const cardStyle: React.CSSProperties = {
+  const cardStyle: CSSProperties = {
     background: "white",
     border: "1px solid #e0e6f0",
     borderRadius: 12,
@@ -177,7 +253,7 @@ export default function AdminPage() {
     marginBottom: 15,
   };
 
-  const buttonStyle: React.CSSProperties = {
+  const buttonStyle: CSSProperties = {
     background: "#1749a4",
     color: "white",
     border: 0,
@@ -219,7 +295,7 @@ export default function AdminPage() {
             </h1>
 
             <p style={{ color: "#667085" }}>
-              Sign in with the admin account created in Supabase.
+              Sign in with your authorized admin account.
             </p>
           </section>
 
@@ -239,6 +315,7 @@ export default function AdminPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 style={inputStyle}
+                autoComplete="email"
               />
             </label>
 
@@ -250,6 +327,7 @@ export default function AdminPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 style={inputStyle}
+                autoComplete="current-password"
               />
             </label>
 
@@ -263,11 +341,35 @@ export default function AdminPage() {
                 opacity: busy ? 0.6 : 1,
               }}
             >
-              {busy ? "Signing in..." : "Sign in"}
+              {busy ? "Please wait..." : "Sign in"}
+            </button>
+
+            <button
+              type="button"
+              onClick={forgotPassword}
+              disabled={busy || !supabase}
+              style={{
+                width: "100%",
+                marginTop: 14,
+                padding: 10,
+                background: "transparent",
+                border: 0,
+                color: "#1749a4",
+                fontWeight: 700,
+                cursor: "pointer",
+              }}
+            >
+              Forgot password?
             </button>
 
             {message && (
-              <p style={{ color: "#b42318", marginTop: 15 }}>
+              <p
+                style={{
+                  color: "#b42318",
+                  marginTop: 15,
+                  overflowWrap: "anywhere",
+                }}
+              >
                 {message}
               </p>
             )}
@@ -387,13 +489,17 @@ export default function AdminPage() {
             >
               <option value="All">All orders</option>
               {statuses.map((status) => (
-                <option key={status}>{status}</option>
+                <option key={status} value={status}>
+                  {status}
+                </option>
               ))}
             </select>
           </div>
 
           {message && (
-            <p style={{ color: "#b42318" }}>{message}</p>
+            <p style={{ color: "#b42318", overflowWrap: "anywhere" }}>
+              {message}
+            </p>
           )}
 
           {filteredOrders.length === 0 ? (
@@ -418,6 +524,7 @@ export default function AdminPage() {
                     <h3 style={{ margin: 0 }}>
                       {order.customer_name}
                     </h3>
+
                     <small style={{ color: "#667085" }}>
                       {order.order_number} ·{" "}
                       {new Date(order.created_at).toLocaleString()}
@@ -425,7 +532,8 @@ export default function AdminPage() {
                   </div>
 
                   <strong style={{ fontSize: 21 }}>
-                    ₦{Number(order.estimated_amount).toLocaleString("en-NG")}
+                    ₦
+                    {Number(order.estimated_amount).toLocaleString("en-NG")}
                   </strong>
                 </div>
 
@@ -438,7 +546,8 @@ export default function AdminPage() {
                   <br />
                   <b>Items:</b> {order.total_items}
                   <br />
-                  <b>Address:</b> {order.customer_address || "Not provided"}
+                  <b>Address:</b>{" "}
+                  {order.customer_address || "Not provided"}
                 </p>
 
                 <div
@@ -451,7 +560,9 @@ export default function AdminPage() {
                   <b>Clothes ordered</b>
                   <p style={{ marginBottom: 0 }}>
                     {(order.items || [])
-                      .map((item) => `${item.name} × ${item.quantity}`)
+                      .map(
+                        (item) => `${item.name} × ${item.quantity}`
+                      )
                       .join(" · ")}
                   </p>
                 </div>
@@ -490,7 +601,9 @@ export default function AdminPage() {
                       }}
                     >
                       {statuses.map((status) => (
-                        <option key={status}>{status}</option>
+                        <option key={status} value={status}>
+                          {status}
+                        </option>
                       ))}
                     </select>
                   </label>
@@ -515,6 +628,7 @@ export default function AdminPage() {
                       border: 0,
                       borderRadius: 7,
                       padding: 12,
+                      cursor: "pointer",
                     }}
                   >
                     Delete order
