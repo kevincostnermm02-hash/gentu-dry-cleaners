@@ -1,4 +1,5 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap');
+
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap');
 
 :root {
   --navy: #101d35;
@@ -9,7 +10,7 @@
   --ivory: #f8f6f0;
   --paper: #fffefa;
   --ink: #1b2739;
-  --muted: #78808a;
+  --muted: #687384;
   --line: #e8e3d8;
   --green: #267653;
   --red: #a43d3d;
@@ -21,16 +22,24 @@
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 90px;
 }
 
 body {
   margin: 0;
   background: var(--ivory);
   color: var(--ink);
-  font-family: 'DM Sans', Arial, sans-serif;
+  font-family: 'Inter', Arial, sans-serif;
+  font-size: 15px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
-button, input, select, textarea {
+button,
+input,
+select,
+textarea {
   font: inherit;
 }
 
@@ -39,15 +48,26 @@ a {
   text-decoration: none;
 }
 
-button, a, input, select, textarea {
+button,
+a,
+input,
+select,
+textarea {
   -webkit-tap-highlight-color: transparent;
 }
 
-button:focus-visible, a:focus-visible,
-input:focus-visible, select:focus-visible,
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
 textarea:focus-visible {
   outline: 2px solid var(--gold);
   outline-offset: 3px;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
 }
 
 /* CUSTOMER WEBSITE */
@@ -61,7 +81,8 @@ textarea:focus-visible {
   background: var(--navy-deep);
   color: var(--gold-light);
   text-align: center;
-  padding: 10px 14px;
+  padding: 11px 14px;
+  font-family: 'DM Sans', sans-serif;
   font-size: 10px;
   letter-spacing: 2px;
   font-weight: 700;
@@ -83,15 +104,16 @@ textarea:focus-visible {
   display: inline-flex;
   flex-direction: column;
   color: var(--navy);
+  font-family: 'DM Sans', sans-serif;
   font-size: 25px;
   font-weight: 800;
   letter-spacing: 3px;
-  line-height: 1;
+  line-height: 1.1;
 }
 
 .luxuryLogo span {
   margin-top: 7px;
-  font-size: 9px;
+  font-size: 10px;
   letter-spacing: 3px;
   color: var(--gold);
 }
@@ -100,8 +122,14 @@ textarea:focus-visible {
   display: flex;
   gap: 30px;
   align-items: center;
-  font-size: 12px;
-  color: #626875;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  color: #4f5969;
+}
+
+.luxuryNav nav a {
+  transition: color .2s ease;
 }
 
 .luxuryNav nav a:hover {
@@ -112,13 +140,15 @@ textarea:focus-visible {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 18px;
-  padding: 15px 22px;
+  gap: 14px;
+  min-height: 48px;
+  padding: 14px 22px;
   border: 1px solid var(--gold);
-  border-radius: 3px;
+  border-radius: 5px;
   background: var(--gold);
   color: var(--navy-deep);
-  font-size: 12px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
   font-weight: 800;
   cursor: pointer;
   transition: .2s ease;
@@ -133,6 +163,8 @@ textarea:focus-visible {
 .navBook {
   white-space: nowrap;
 }
+
+/* HERO */
 
 .luxuryHero {
   min-height: 610px;
@@ -168,13 +200,14 @@ textarea:focus-visible {
   right: 9%;
   top: 50%;
   transform: translateY(-50%);
-  box-shadow: 0 0 0 45px rgba(201,166,107,.025),
-              0 0 0 90px rgba(201,166,107,.018);
+  box-shadow:
+    0 0 0 45px rgba(201,166,107,.025),
+    0 0 0 90px rgba(201,166,107,.018);
 }
 
 .heroContent {
   position: relative;
-  z-index: 1;
+  z-index: 2;
   width: min(850px, 90%);
   margin-left: max(7%, calc((100% - 1160px) / 2));
   padding: 90px 0;
@@ -182,19 +215,21 @@ textarea:focus-visible {
 
 .goldEyebrow {
   color: var(--gold);
-  font-size: 10px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 11px;
   font-weight: 800;
-  letter-spacing: 3px;
+  letter-spacing: 2.5px;
+  line-height: 1.6;
   text-transform: uppercase;
 }
 
 .luxuryHero h1 {
-  margin: 25px 0;
+  margin: 24px 0;
   font-family: 'Playfair Display', Georgia, serif;
-  font-size: clamp(48px, 7vw, 88px);
+  font-size: clamp(44px, 6vw, 76px);
   font-weight: 500;
-  line-height: 1.02;
-  letter-spacing: -2px;
+  line-height: 1.12;
+  letter-spacing: -1.5px;
 }
 
 .luxuryHero h1 em,
@@ -206,27 +241,32 @@ textarea:focus-visible {
 }
 
 .heroContent > p {
-  max-width: 480px;
-  color: #d1d7df;
-  font-size: 15px;
-  line-height: 1.9;
+  max-width: 490px;
+  color: #e0e5ec;
+  font-size: 16px;
+  line-height: 1.85;
 }
 
 .heroButtons {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 13px;
   margin-top: 30px;
 }
 
 .outlineButton {
   display: inline-flex;
   align-items: center;
-  padding: 14px 20px;
-  border: 1px solid rgba(255,255,255,.4);
+  justify-content: center;
+  min-height: 48px;
+  padding: 13px 21px;
+  border: 1px solid rgba(255,255,255,.5);
   color: white;
-  border-radius: 3px;
-  font-size: 12px;
+  border-radius: 5px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  transition: .2s ease;
 }
 
 .outlineButton:hover {
@@ -235,10 +275,11 @@ textarea:focus-visible {
 }
 
 .heroFootnote {
-  margin-top: 60px;
-  font-size: 9px;
+  margin-top: 55px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 10px;
   letter-spacing: 2px;
-  color: #c5cbd3;
+  color: #d2d9e2;
 }
 
 .heroFootnote span {
@@ -253,21 +294,25 @@ textarea:focus-visible {
   bottom: 35px;
   display: flex;
   gap: 22px;
-  color: #aab5c4;
-  font-size: 9px;
-  letter-spacing: 2px;
+  color: #c3ccd8;
+  font-size: 10px;
+  letter-spacing: 1.5px;
 }
+
+/* TRUST STRIP */
 
 .trustStrip {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  background: #fffefa;
+  background: var(--paper);
   border-bottom: 1px solid var(--line);
-  padding: 24px 5%;
+  padding: 25px 5%;
   gap: 15px;
   text-align: center;
-  color: #59616d;
-  font-size: 11px;
+  color: #4f5969;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
 }
 
 .trustStrip span {
@@ -275,10 +320,12 @@ textarea:focus-visible {
   margin-right: 7px;
 }
 
+/* SECTIONS */
+
 .luxurySection {
   max-width: 1200px;
   margin: auto;
-  padding: 95px 30px;
+  padding: 85px 30px;
 }
 
 .sectionHeading {
@@ -291,8 +338,8 @@ textarea:focus-visible {
 .contactBanner h2 {
   margin: 16px 0;
   font-family: 'Playfair Display', Georgia, serif;
-  font-size: clamp(38px, 5vw, 58px);
-  line-height: 1.1;
+  font-size: clamp(34px, 4.5vw, 52px);
+  line-height: 1.2;
   font-weight: 500;
   color: var(--navy);
 }
@@ -304,11 +351,13 @@ textarea:focus-visible {
 
 .sectionHeading > p,
 .priceBand > div > p {
-  max-width: 490px;
+  max-width: 520px;
   color: var(--muted);
-  font-size: 14px;
-  line-height: 1.8;
+  font-size: 15px;
+  line-height: 1.85;
 }
+
+/* SERVICES */
 
 .serviceGrid {
   display: grid;
@@ -318,24 +367,25 @@ textarea:focus-visible {
 
 .serviceCard {
   position: relative;
-  min-height: 270px;
-  padding: 30px;
+  min-height: 260px;
+  padding: 28px;
   border: 1px solid var(--line);
+  border-radius: 5px;
   background: var(--paper);
   transition: .25s ease;
 }
 
 .serviceCard:hover {
-  transform: translateY(-5px);
+  transform: translateY(-4px);
   border-color: var(--gold);
-  box-shadow: 0 18px 45px rgba(16,29,53,.07);
+  box-shadow: 0 15px 35px rgba(16,29,53,.07);
 }
 
 .serviceNumber {
   position: absolute;
-  top: 25px;
-  right: 27px;
-  color: #c7c1b5;
+  top: 24px;
+  right: 25px;
+  color: #a7a195;
   font-size: 11px;
   letter-spacing: 2px;
 }
@@ -347,32 +397,96 @@ textarea:focus-visible {
 }
 
 .serviceCard h3 {
-  font-family: 'Playfair Display', Georgia, serif;
-  font-size: 25px;
-  font-weight: 500;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 21px;
+  line-height: 1.35;
+  font-weight: 700;
   color: var(--navy);
 }
 
 .serviceCard p {
   color: var(--muted);
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.8;
   min-height: 48px;
 }
 
 .serviceCard a {
   display: inline-block;
-  margin-top: 18px;
+  margin-top: 15px;
   color: var(--blue);
-  font-size: 11px;
-  font-weight: 800;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  font-weight: 700;
 }
+
+/* PHOTOGRAPHY SECTIONS */
+
+.photoGallery {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin: 35px 0;
+}
+
+.photoGallery img,
+.serviceImage img,
+.heroImage img,
+.orderPhoto img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.photoGallery img {
+  aspect-ratio: 1.25 / 1;
+  border-radius: 4px;
+}
+
+.serviceImage {
+  overflow: hidden;
+  border-radius: 5px;
+  background: #eee8dc;
+}
+
+.serviceImage img {
+  aspect-ratio: 4 / 3;
+  transition: transform .4s ease;
+}
+
+.serviceImage:hover img {
+  transform: scale(1.04);
+}
+
+.heroImage {
+  overflow: hidden;
+  border-radius: 5px;
+}
+
+.heroImage img {
+  min-height: 350px;
+  object-fit: cover;
+}
+
+.orderPhoto {
+  overflow: hidden;
+  border-radius: 5px;
+  background: var(--navy);
+}
+
+.orderPhoto img {
+  aspect-ratio: 16 / 5;
+  object-fit: cover;
+}
+
+/* PRICE LIST */
 
 .priceBand {
   display: grid;
   grid-template-columns: .8fr 1.2fr;
-  gap: 60px;
-  padding: 85px max(5%, calc((100% - 1160px) / 2));
+  gap: 55px;
+  padding: 80px max(5%, calc((100% - 1160px) / 2));
   color: white;
   background: var(--navy);
 }
@@ -382,7 +496,7 @@ textarea:focus-visible {
 }
 
 .priceBand > div > p {
-  color: #c0c9d5;
+  color: #d0d7e0;
   margin-bottom: 28px;
 }
 
@@ -396,11 +510,11 @@ textarea:focus-visible {
 .priceRow {
   display: flex;
   justify-content: space-between;
-  gap: 10px;
-  padding: 13px 0;
-  border-bottom: 1px solid rgba(255,255,255,.13);
-  font-size: 11px;
-  color: #e4e7eb;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid rgba(255,255,255,.16);
+  font-size: 13px;
+  color: #edf0f4;
 }
 
 .priceRow strong {
@@ -408,9 +522,11 @@ textarea:focus-visible {
   white-space: nowrap;
 }
 
+/* ORDER SECTION */
+
 .orderSection {
-  padding-top: 100px;
-  padding-bottom: 110px;
+  padding-top: 85px;
+  padding-bottom: 95px;
 }
 
 .luxuryOrder {
@@ -423,8 +539,9 @@ textarea:focus-visible {
 .orderPanel {
   padding: 28px;
   border: 1px solid var(--line);
+  border-radius: 5px;
   background: var(--paper);
-  box-shadow: 0 12px 40px rgba(16,29,53,.035);
+  box-shadow: 0 12px 35px rgba(16,29,53,.04);
 }
 
 .panelHeading {
@@ -437,26 +554,29 @@ textarea:focus-visible {
 .panelHeading > span {
   display: grid;
   place-items: center;
-  width: 34px;
-  height: 34px;
-  flex: 0 0 34px;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
   border: 1px solid var(--gold);
+  border-radius: 3px;
   color: var(--gold);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .panelHeading h3 {
   margin: 0 0 6px;
   color: var(--navy);
-  font-family: 'Playfair Display', Georgia, serif;
-  font-size: 22px;
-  font-weight: 500;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 20px;
+  line-height: 1.4;
+  font-weight: 700;
 }
 
 .panelHeading p {
   margin: 0;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 13px;
+  line-height: 1.7;
 }
 
 .garmentRow {
@@ -470,15 +590,16 @@ textarea:focus-visible {
 
 .garmentRow strong {
   display: block;
-  font-size: 12px;
+  font-size: 14px;
+  line-height: 1.5;
   color: var(--ink);
 }
 
 .garmentRow small {
   display: block;
-  margin-top: 5px;
+  margin-top: 4px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .quantityControl {
@@ -488,8 +609,8 @@ textarea:focus-visible {
 }
 
 .quantityControl button {
-  width: 32px;
-  height: 32px;
+  width: 34px;
+  height: 34px;
   border: 1px solid #dcd6c9;
   border-radius: 50%;
   background: transparent;
@@ -503,7 +624,7 @@ textarea:focus-visible {
 }
 
 .quantityControl strong {
-  min-width: 16px;
+  min-width: 18px;
   text-align: center;
 }
 
@@ -511,16 +632,18 @@ textarea:focus-visible {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 12px;
   margin-top: 22px;
   padding: 17px;
-  background: #f3f0e8;
+  border-radius: 4px;
+  background: #f1eee7;
   color: var(--navy);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .selectionSummary strong {
   color: var(--blue);
-  font-size: 17px;
+  font-size: 19px;
 }
 
 .detailsPanel {
@@ -530,14 +653,14 @@ textarea:focus-visible {
 
 .luxuryField {
   display: block;
-  margin: 17px 0;
+  margin: 18px 0;
 }
 
 .luxuryField span {
   display: block;
   margin-bottom: 8px;
-  color: #525b69;
-  font-size: 11px;
+  color: #414c5c;
+  font-size: 13px;
   font-weight: 700;
 }
 
@@ -545,17 +668,18 @@ textarea:focus-visible {
 .luxuryField select,
 .luxuryField textarea {
   width: 100%;
-  min-height: 45px;
-  padding: 12px 13px;
+  min-height: 48px;
+  padding: 12px 14px;
   border: 1px solid #dedbd3;
-  border-radius: 2px;
+  border-radius: 4px;
   background: #fff;
   color: var(--ink);
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .luxuryField textarea {
   resize: vertical;
+  line-height: 1.6;
 }
 
 .checkoutBox {
@@ -567,8 +691,9 @@ textarea:focus-visible {
 .checkoutBox > div {
   display: flex;
   justify-content: space-between;
-  margin: 12px 0;
-  font-size: 12px;
+  gap: 12px;
+  margin: 13px 0;
+  font-size: 13px;
   color: var(--muted);
 }
 
@@ -594,22 +719,24 @@ textarea:focus-visible {
 .checkoutBox > small {
   display: block;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.7;
 }
 
 .orderNotice {
-  padding: 13px;
+  padding: 14px;
   background: #f2eee4;
   color: var(--navy);
   border-left: 3px solid var(--gold);
-  font-size: 12px;
-  line-height: 1.6;
+  font-size: 13px;
+  line-height: 1.7;
   overflow-wrap: anywhere;
 }
 
+/* CONTACT */
+
 .contactBanner {
-  padding: 90px 25px;
+  padding: 80px 25px;
   text-align: center;
   color: white;
   background:
@@ -622,19 +749,21 @@ textarea:focus-visible {
 }
 
 .contactBanner p {
-  max-width: 470px;
+  max-width: 500px;
   margin: 0 auto 25px;
-  color: #c2cad4;
-  font-size: 13px;
-  line-height: 1.8;
+  color: #d0d7e0;
+  font-size: 15px;
+  line-height: 1.85;
 }
 
 .contactLocation {
-  margin-top: 45px;
-  color: var(--gold);
-  font-size: 9px;
+  margin-top: 40px;
+  color: var(--gold-light);
+  font-size: 10px;
   letter-spacing: 2px;
 }
+
+/* FOOTER */
 
 .luxuryFooter {
   padding: 40px 20px;
@@ -648,29 +777,34 @@ textarea:focus-visible {
 }
 
 .luxuryFooter p {
-  color: #c1c6ce;
-  font-size: 12px;
+  color: #d0d5dc;
+  font-size: 13px;
+  line-height: 1.7;
 }
 
 .luxuryFooter small {
   display: block;
   margin-top: 22px;
-  color: #929aa5;
-  font-size: 10px;
+  color: #aab2be;
+  font-size: 11px;
 }
 
-/* ADMIN LUXURY THEME */
+/* ADMIN DASHBOARD */
 
 .adminPage {
   min-height: 100vh !important;
   padding: 25px !important;
   background: #f5f2eb !important;
   color: var(--navy) !important;
-  font-family: 'DM Sans', Arial, sans-serif !important;
+  font-family: 'Inter', Arial, sans-serif !important;
+  font-size: 14px;
+  line-height: 1.65;
 }
 
 .adminPage > div {
   max-width: 1160px !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
 }
 
 .adminPage header {
@@ -681,24 +815,31 @@ textarea:focus-visible {
 .adminPage header b {
   color: var(--navy) !important;
   letter-spacing: 2px;
+  font-family: 'DM Sans', sans-serif;
 }
 
 .adminPage h1,
 .adminPage h2,
 .adminPage h3 {
   color: var(--navy) !important;
+  font-family: 'DM Sans', sans-serif;
+  line-height: 1.3;
+}
+
+.adminPage h1 {
+  font-size: clamp(28px, 4vw, 38px) !important;
 }
 
 .adminPage section > p:first-child {
   color: #a17b42 !important;
   letter-spacing: 2px;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 800;
 }
 
 .adminPage article {
   border: 1px solid #e6dfd2 !important;
-  border-radius: 4px !important;
+  border-radius: 6px !important;
   box-shadow: 0 8px 25px rgba(16,29,53,.035);
 }
 
@@ -706,13 +847,18 @@ textarea:focus-visible {
 .adminPage select,
 .adminPage textarea {
   border: 1px solid #dcd5c8 !important;
-  border-radius: 3px !important;
+  border-radius: 4px !important;
   background: #fffefa !important;
   color: var(--navy) !important;
+  font-family: 'Inter', sans-serif !important;
+  font-size: 14px !important;
+  min-height: 43px;
 }
 
 .adminPage button {
-  border-radius: 3px !important;
+  border-radius: 4px !important;
+  font-family: 'DM Sans', sans-serif !important;
+  font-weight: 700 !important;
   transition: .2s ease;
 }
 
@@ -721,7 +867,6 @@ textarea:focus-visible {
   transform: translateY(-1px);
 }
 
-.adminPage button[style*="background: rgb(23, 73, 164)"],
 .adminPage button[style*="background: rgb(23, 73, 164)"] {
   background: var(--navy) !important;
 }
@@ -740,8 +885,13 @@ textarea:focus-visible {
 .adminLoginPage {
   min-height: 100vh;
   padding: 25px;
-  background: var(--navy-deep);
+  background:
+    radial-gradient(circle at 80% 15%, rgba(201,166,107,.15), transparent 35%),
+    var(--navy-deep);
   color: white;
+  font-family: 'Inter', Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.65;
 }
 
 .adminLoginPage a {
@@ -752,14 +902,21 @@ textarea:focus-visible {
   color: white;
   font-family: 'Playfair Display', Georgia, serif;
   font-weight: 500;
+  line-height: 1.2;
 }
 
 .adminLoginPage form {
   border: 1px solid rgba(201,166,107,.35) !important;
+  border-radius: 6px !important;
   background: #fffefa !important;
 }
 
-/* RESPONSIVE */
+.adminLoginPage input {
+  font-family: 'Inter', sans-serif !important;
+  font-size: 14px !important;
+}
+
+/* TABLETS */
 
 @media (max-width: 850px) {
   .luxuryNav {
@@ -772,7 +929,7 @@ textarea:focus-visible {
 
   .priceBand {
     grid-template-columns: 1fr;
-    gap: 35px;
+    gap: 30px;
     padding: 65px 25px;
   }
 
@@ -785,19 +942,31 @@ textarea:focus-visible {
   }
 }
 
+/* MOBILE PHONES */
+
 @media (max-width: 650px) {
+  body {
+    font-size: 14px;
+  }
+
   .announcement {
-    font-size: 8px;
-    letter-spacing: 1.4px;
+    font-size: 9px;
+    letter-spacing: 1.2px;
+    padding: 10px 12px;
   }
 
   .luxuryNav {
     min-height: 72px;
     padding: 12px 18px;
+    gap: 10px;
   }
 
   .luxuryLogo {
     font-size: 21px;
+  }
+
+  .luxuryLogo span {
+    font-size: 9px;
   }
 
   .luxuryNav nav {
@@ -806,31 +975,44 @@ textarea:focus-visible {
 
   .navBook {
     padding: 12px 13px;
-    font-size: 10px;
+    font-size: 11px;
+  }
+
+  .goldButton {
+    min-height: 45px;
+    font-size: 12px;
   }
 
   .luxuryHero {
-    min-height: 570px;
+    min-height: 540px;
   }
 
   .heroContent {
     width: auto;
     margin: 0;
-    padding: 65px 24px;
+    padding: 60px 23px;
+  }
+
+  .goldEyebrow {
+    font-size: 10px;
+    letter-spacing: 2px;
   }
 
   .luxuryHero h1 {
-    font-size: clamp(47px, 13vw, 67px);
-    letter-spacing: -1.5px;
+    font-size: clamp(42px, 11vw, 59px);
+    line-height: 1.12;
+    letter-spacing: -1px;
+    margin: 20px 0;
   }
 
   .heroContent > p {
-    font-size: 13px;
+    font-size: 14px;
+    line-height: 1.8;
   }
 
   .heroGlow {
-    width: 260px;
-    height: 260px;
+    width: 250px;
+    height: 250px;
     right: -100px;
   }
 
@@ -838,44 +1020,122 @@ textarea:focus-visible {
     display: none;
   }
 
+  .heroFootnote {
+    margin-top: 38px;
+    font-size: 9px;
+  }
+
+  .heroButtons {
+    gap: 10px;
+  }
+
+  .heroButtons > * {
+    flex: 1 1 auto;
+  }
+
   .trustStrip {
     grid-template-columns: 1fr 1fr;
     padding: 20px 12px;
     font-size: 10px;
-    gap: 18px 8px;
+    gap: 16px 8px;
   }
 
   .luxurySection {
-    padding: 65px 18px;
+    padding: 58px 18px;
+  }
+
+  .sectionHeading {
+    margin-bottom: 28px;
   }
 
   .sectionHeading h2,
   .priceBand h2,
   .contactBanner h2 {
-    font-size: 40px;
+    font-size: clamp(32px, 9vw, 40px);
+    line-height: 1.2;
+  }
+
+  .sectionHeading > p,
+  .priceBand > div > p {
+    font-size: 14px;
+    line-height: 1.8;
   }
 
   .serviceGrid {
     grid-template-columns: 1fr;
+    gap: 14px;
   }
 
   .serviceCard {
-    min-height: 235px;
+    min-height: 0;
+    padding: 23px;
+  }
+
+  .serviceCard h3 {
+    font-size: 20px;
+  }
+
+  .serviceCard p {
+    font-size: 14px;
+    min-height: 0;
+  }
+
+  .photoGallery {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .photoGallery img {
+    aspect-ratio: 16 / 10;
+  }
+
+  .priceBand {
+    grid-template-columns: 1fr;
+    gap: 25px;
+    padding: 58px 20px;
   }
 
   .priceList {
     grid-template-columns: 1fr;
   }
 
+  .priceRow {
+    font-size: 13px;
+    padding: 13px 0;
+  }
+
+  .orderSection {
+    padding-top: 58px;
+    padding-bottom: 65px;
+  }
+
+  .luxuryOrder {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
   .orderPanel {
-    padding: 20px 15px;
+    padding: 19px 15px;
+  }
+
+  .panelHeading h3 {
+    font-size: 19px;
+  }
+
+  .panelHeading p {
+    font-size: 12px;
   }
 
   .garmentRow {
     gap: 8px;
+    padding: 13px 0;
   }
 
   .garmentRow strong {
+    font-size: 12px;
+  }
+
+  .garmentRow small {
     font-size: 11px;
   }
 
@@ -884,20 +1144,55 @@ textarea:focus-visible {
   }
 
   .quantityControl button {
-    width: 30px;
-    height: 30px;
+    width: 31px;
+    height: 31px;
+  }
+
+  .luxuryField span {
+    font-size: 12px;
+  }
+
+  .luxuryField input,
+  .luxuryField select,
+  .luxuryField textarea {
+    font-size: 14px;
+  }
+
+  .checkoutBox > div {
+    font-size: 13px;
+  }
+
+  .checkoutTotal strong {
+    font-size: 22px;
   }
 
   .contactBanner {
-    padding: 70px 20px;
+    padding: 60px 20px;
   }
+
+  .contactBanner p {
+    font-size: 14px;
+  }
+
+  .contactLocation {
+    font-size: 9px;
+    line-height: 1.8;
+  }
+
+  .luxuryFooter {
+    padding: 35px 18px;
+  }
+
+  /* ADMIN MOBILE */
 
   .adminPage {
     padding: 16px !important;
+    font-size: 13px;
   }
 
   .adminPage header {
     align-items: flex-start !important;
+    gap: 12px;
   }
 
   .adminPage header > div {
@@ -912,10 +1207,63 @@ textarea:focus-visible {
   }
 
   .adminPage h1 {
-    font-size: 31px !important;
+    font-size: 29px !important;
+    line-height: 1.25 !important;
+  }
+
+  .adminPage h2 {
+    font-size: 23px !important;
   }
 
   .adminPage article {
-    padding: 16px !important;
+    padding: 15px !important;
+  }
+
+  .adminPage input,
+  .adminPage select,
+  .adminPage textarea {
+    width: 100%;
+    font-size: 14px !important;
+  }
+
+  .adminPage button {
+    min-height: 42px;
+  }
+
+  .adminLoginPage {
+    padding: 18px;
+  }
+}
+
+/* SMALL PHONES */
+
+@media (max-width: 380px) {
+  .luxuryLogo {
+    font-size: 18px;
+  }
+
+  .navBook {
+    padding: 10px;
+    font-size: 10px;
+  }
+
+  .luxuryHero h1 {
+    font-size: 41px;
+  }
+
+  .heroButtons {
+    flex-direction: column;
+  }
+
+  .heroButtons > * {
+    width: 100%;
+  }
+
+  .trustStrip {
+    font-size: 9px;
+  }
+
+  .orderPanel {
+    padding: 16px 12px;
   }
 }
