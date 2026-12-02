@@ -14,19 +14,21 @@ export default function ResetPasswordPage() {
   useEffect(() => {
     let active = true;
 
-    if (!supabaseClient) {
-      setMessage("Supabase connection is unavailable. Please try again later.");
+    const client = supabaseClient;
+
+    if (!client) {
+      setMessage("Supabase connection is unavailable.");
       return;
     }
 
     async function checkRecoverySession() {
-      const { data, error } = await supabaseClient.auth.getSession();
+      const { data, error } = await client.auth.getSession();
 
       if (!active) return;
 
       if (error || !data.session) {
         setMessage(
-          "Your recovery link is invalid or expired. Please request a new password reset email."
+          "Your recovery link is invalid or expired. Please request a new one."
         );
         return;
       }
@@ -38,7 +40,7 @@ export default function ResetPasswordPage() {
 
     const {
       data: { subscription },
-    } = supabaseClient.auth.onAuthStateChange((event, session) => {
+    } = client.auth.onAuthStateChange((event, session) => {
       if (!active) return;
 
       if (event === "PASSWORD_RECOVERY" && session) {
@@ -57,13 +59,15 @@ export default function ResetPasswordPage() {
     e.preventDefault();
     setMessage("");
 
-    if (!supabaseClient) {
+    const client = supabaseClient;
+
+    if (!client) {
       setMessage("Supabase connection is unavailable.");
       return;
     }
 
     if (password.length < 8) {
-      setMessage("Your password must contain at least 8 characters.");
+      setMessage("Password must contain at least 8 characters.");
       return;
     }
 
@@ -74,9 +78,7 @@ export default function ResetPasswordPage() {
 
     setLoading(true);
 
-    const { error } = await supabaseClient.auth.updateUser({
-      password,
-    });
+    const { error } = await client.auth.updateUser({ password });
 
     setLoading(false);
 
@@ -89,9 +91,7 @@ export default function ResetPasswordPage() {
     setConfirmPassword("");
     setReady(false);
 
-    setMessage(
-      "Your password has been updated successfully. You can now return to the admin login."
-    );
+    setMessage("Password updated successfully. You can now return to admin login.");
   }
 
   return (
@@ -100,87 +100,59 @@ export default function ResetPasswordPage() {
         onSubmit={handleSubmit}
         className="w-full max-w-md rounded-2xl bg-white p-7 shadow-lg space-y-5"
       >
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900">
-            Reset Admin Password
-          </h1>
+        <h1 className="text-2xl font-bold text-slate-900">
+          Reset Admin Password
+        </h1>
 
-          <p className="mt-2 text-slate-600">
-            Gentu's Dry Cleaners
-          </p>
-        </div>
-
-        <p className="text-sm text-slate-600">
-          Enter your new admin password below.
+        <p className="text-slate-600">
+          Gentu's Dry Cleaners
         </p>
 
         {ready && (
           <>
-            <div>
-              <label
-                htmlFor="password"
-                className="mb-2 block text-sm font-medium text-slate-700"
-              >
-                New password
-              </label>
+            <input
+              type="password"
+              autoComplete="new-password"
+              required
+              minLength={8}
+              placeholder="New password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className="w-full rounded-lg border border-slate-300 p-3 text-slate-900"
+            />
 
-              <input
-                id="password"
-                type="password"
-                autoComplete="new-password"
-                required
-                minLength={8}
-                placeholder="Enter new password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 p-3 text-slate-900"
-              />
-            </div>
-
-            <div>
-              <label
-                htmlFor="confirmPassword"
-                className="mb-2 block text-sm font-medium text-slate-700"
-              >
-                Confirm new password
-              </label>
-
-              <input
-                id="confirmPassword"
-                type="password"
-                autoComplete="new-password"
-                required
-                minLength={8}
-                placeholder="Confirm new password"
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 p-3 text-slate-900"
-              />
-            </div>
+            <input
+              type="password"
+              autoComplete="new-password"
+              required
+              minLength={8}
+              placeholder="Confirm new password"
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+              className="w-full rounded-lg border border-slate-300 p-3 text-slate-900"
+            />
 
             <button
               type="submit"
               disabled={loading}
               className="w-full rounded-lg bg-blue-700 p-3 font-semibold text-white disabled:opacity-50"
             >
-              {loading ? "Updating password..." : "Save New Password"}
+              {loading ? "Updating..." : "Save New Password"}
             </button>
           </>
         )}
 
-        {message && (
-          <div
-            role="status"
-            className="rounded-lg bg-slate-100 p-3 text-sm text-slate-700"
-          >
-            {message}
-          </div>
+        {!ready && !message && (
+          <p className="text-slate-600">Checking recovery link...</p>
         )}
 
-        <a
-          href="/admin"
-          className="block text-center font-medium text-blue-700 underline"
-        >
+        {message && (
+          <p role="status" className="rounded-lg bg-slate-100 p-3 text-sm text-slate-700">
+            {message}
+          </p>
+        )}
+
+        <a href="/admin" className="block text-center text-blue-700 underline">
           Return to Admin Login
         </a>
       </form>
