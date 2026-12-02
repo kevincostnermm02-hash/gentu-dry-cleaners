@@ -1,3 +1,19 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap');
+
+:root {
+  --navy: #101d35;
+  --navy-deep: #091426;
+  --blue: #244b83;
+  --gold: #c9a66b;
+  --gold-light: #e7d2a7;
+  --ivory: #f8f6f0;
+  --paper: #fffefa;
+  --ink: #1b2739;
+  --muted: #78808a;
+  --line: #e8e3d8;
+  --green: #267653;
+  --red: #a43d3d;
+}
 
 * {
   box-sizing: border-box;
@@ -9,15 +25,12 @@ html {
 
 body {
   margin: 0;
-  background: #f5f8ff;
-  color: #101b3b;
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--ivory);
+  color: var(--ink);
+  font-family: 'DM Sans', Arial, sans-serif;
 }
 
-button,
-input,
-select,
-textarea {
+button, input, select, textarea {
   font: inherit;
 }
 
@@ -26,486 +39,883 @@ a {
   text-decoration: none;
 }
 
-.wrap {
-  max-width: 1160px;
-  margin: auto;
-  padding: 0 24px;
+button, a, input, select, textarea {
+  -webkit-tap-highlight-color: transparent;
 }
 
-.nav {
-  height: 78px;
+button:focus-visible, a:focus-visible,
+input:focus-visible, select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+
+/* CUSTOMER WEBSITE */
+
+.luxurySite {
+  overflow: hidden;
+  background: var(--ivory);
+}
+
+.announcement {
+  background: var(--navy-deep);
+  color: var(--gold-light);
+  text-align: center;
+  padding: 10px 14px;
+  font-size: 10px;
+  letter-spacing: 2px;
+  font-weight: 700;
+}
+
+.luxuryNav {
+  max-width: 1320px;
+  min-height: 88px;
+  margin: auto;
+  padding: 15px 5%;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border-bottom: 1px solid #e4e4e1;
+  gap: 25px;
+  background: var(--ivory);
 }
 
-.logo {
+.luxuryLogo {
+  display: inline-flex;
+  flex-direction: column;
+  color: var(--navy);
   font-size: 25px;
-  font-weight: 900;
+  font-weight: 800;
+  letter-spacing: 3px;
+  line-height: 1;
+}
+
+.luxuryLogo span {
+  margin-top: 7px;
+  font-size: 9px;
+  letter-spacing: 3px;
+  color: var(--gold);
+}
+
+.luxuryNav nav {
+  display: flex;
+  gap: 30px;
+  align-items: center;
+  font-size: 12px;
+  color: #626875;
+}
+
+.luxuryNav nav a:hover {
+  color: var(--gold);
+}
+
+.goldButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 15px 22px;
+  border: 1px solid var(--gold);
+  border-radius: 3px;
+  background: var(--gold);
+  color: var(--navy-deep);
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: .2s ease;
+}
+
+.goldButton:hover {
+  background: var(--gold-light);
+  border-color: var(--gold-light);
+  transform: translateY(-1px);
+}
+
+.navBook {
+  white-space: nowrap;
+}
+
+.luxuryHero {
+  min-height: 610px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  color: white;
+  background:
+    radial-gradient(ellipse at 85% 30%, rgba(201,166,107,.19), transparent 35%),
+    linear-gradient(115deg, #091426 0%, #142b4c 58%, #203f65 100%);
+}
+
+.luxuryHero::after {
+  content: "G";
+  position: absolute;
+  right: 7%;
+  top: 50%;
+  transform: translateY(-50%);
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: clamp(250px, 40vw, 570px);
+  line-height: 1;
+  color: rgba(255,255,255,.035);
+  pointer-events: none;
+}
+
+.heroGlow {
+  position: absolute;
+  width: 430px;
+  height: 430px;
+  border: 1px solid rgba(201,166,107,.18);
+  border-radius: 50%;
+  right: 9%;
+  top: 50%;
+  transform: translateY(-50%);
+  box-shadow: 0 0 0 45px rgba(201,166,107,.025),
+              0 0 0 90px rgba(201,166,107,.018);
+}
+
+.heroContent {
+  position: relative;
+  z-index: 1;
+  width: min(850px, 90%);
+  margin-left: max(7%, calc((100% - 1160px) / 2));
+  padding: 90px 0;
+}
+
+.goldEyebrow {
+  color: var(--gold);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+}
+
+.luxuryHero h1 {
+  margin: 25px 0;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: clamp(48px, 7vw, 88px);
+  font-weight: 500;
+  line-height: 1.02;
+  letter-spacing: -2px;
+}
+
+.luxuryHero h1 em,
+.sectionHeading h2 em,
+.priceBand h2 em,
+.contactBanner h2 em {
+  color: var(--gold-light);
+  font-weight: 500;
+}
+
+.heroContent > p {
+  max-width: 480px;
+  color: #d1d7df;
+  font-size: 15px;
+  line-height: 1.9;
+}
+
+.heroButtons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 30px;
+}
+
+.outlineButton {
+  display: inline-flex;
+  align-items: center;
+  padding: 14px 20px;
+  border: 1px solid rgba(255,255,255,.4);
+  color: white;
+  border-radius: 3px;
+  font-size: 12px;
+}
+
+.outlineButton:hover {
+  border-color: var(--gold);
+  color: var(--gold-light);
+}
+
+.heroFootnote {
+  margin-top: 60px;
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: #c5cbd3;
+}
+
+.heroFootnote span {
+  color: var(--gold);
+  margin-right: 8px;
+}
+
+.heroSideNote {
+  position: absolute;
+  z-index: 2;
+  right: 5%;
+  bottom: 35px;
+  display: flex;
+  gap: 22px;
+  color: #aab5c4;
+  font-size: 9px;
   letter-spacing: 2px;
 }
 
-.navlinks {
-  display: flex;
-  gap: 25px;
-  font-size: 13px;
-  color: #555;
-}
-
-.btn {
-  border: 0;
-  background: #1248b5;
-  color: #fff;
-  padding: 15px 22px;
-  border-radius: 5px;
-  font-weight: 700;
-  cursor: pointer;
-  display: inline-block;
-}
-
-.btn.light {
-  background: #f4c542;
-  color: #071b56;
-}
-
-.hero {
-  background: linear-gradient(115deg, #071b56, #1454c8);
-  color: #fff;
-  padding: 74px 0 70px;
-}
-
-.eyebrow {
+.trustStrip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  background: #fffefa;
+  border-bottom: 1px solid var(--line);
+  padding: 24px 5%;
+  gap: 15px;
+  text-align: center;
+  color: #59616d;
   font-size: 11px;
-  letter-spacing: 2.5px;
-  text-transform: uppercase;
-  color: #aaa;
 }
 
-.hero h1 {
-  font-size: clamp(42px, 7vw, 76px);
-  line-height: .98;
-  letter-spacing: -3px;
-  max-width: 760px;
+.trustStrip span {
+  color: var(--gold);
+  margin-right: 7px;
+}
+
+.luxurySection {
+  max-width: 1200px;
+  margin: auto;
+  padding: 95px 30px;
+}
+
+.sectionHeading {
+  max-width: 650px;
+  margin-bottom: 40px;
+}
+
+.sectionHeading h2,
+.priceBand h2,
+.contactBanner h2 {
+  margin: 16px 0;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: clamp(38px, 5vw, 58px);
+  line-height: 1.1;
+  font-weight: 500;
+  color: var(--navy);
+}
+
+.sectionHeading h2 em,
+.priceBand h2 em {
+  color: var(--gold);
+}
+
+.sectionHeading > p,
+.priceBand > div > p {
+  max-width: 490px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.serviceGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+}
+
+.serviceCard {
+  position: relative;
+  min-height: 270px;
+  padding: 30px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  transition: .25s ease;
+}
+
+.serviceCard:hover {
+  transform: translateY(-5px);
+  border-color: var(--gold);
+  box-shadow: 0 18px 45px rgba(16,29,53,.07);
+}
+
+.serviceNumber {
+  position: absolute;
+  top: 25px;
+  right: 27px;
+  color: #c7c1b5;
+  font-size: 11px;
+  letter-spacing: 2px;
+}
+
+.serviceIcon {
+  color: var(--gold);
+  font-size: 32px;
   margin: 20px 0;
 }
 
-.hero p {
-  color: #c4c4c4;
-  line-height: 1.7;
-  max-width: 510px;
+.serviceCard h3 {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 25px;
+  font-weight: 500;
+  color: var(--navy);
 }
 
-.heroActions {
+.serviceCard p {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.8;
+  min-height: 48px;
+}
+
+.serviceCard a {
+  display: inline-block;
+  margin-top: 18px;
+  color: var(--blue);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.priceBand {
+  display: grid;
+  grid-template-columns: .8fr 1.2fr;
+  gap: 60px;
+  padding: 85px max(5%, calc((100% - 1160px) / 2));
+  color: white;
+  background: var(--navy);
+}
+
+.priceBand h2 {
+  color: white;
+}
+
+.priceBand > div > p {
+  color: #c0c9d5;
+  margin-bottom: 28px;
+}
+
+.priceList {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 30px;
+  align-content: start;
+}
+
+.priceRow {
   display: flex;
-  gap: 12px;
-  flex-wrap: wrap;
-  margin-top: 28px;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 13px 0;
+  border-bottom: 1px solid rgba(255,255,255,.13);
+  font-size: 11px;
+  color: #e4e7eb;
 }
 
-.section {
-  padding: 70px 0;
+.priceRow strong {
+  color: var(--gold-light);
+  white-space: nowrap;
 }
 
-.section h2 {
-  font-size: 34px;
-  letter-spacing: -1.2px;
-  margin: 8px 0 12px;
+.orderSection {
+  padding-top: 100px;
+  padding-bottom: 110px;
 }
 
-.muted {
-  color: #777;
-  line-height: 1.6;
-}
-
-.cards {
+.luxuryOrder {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 15px;
-  margin-top: 28px;
-}
-
-.card {
-  background: #fff;
-  border: 1px solid #dce5f7;
-  border-radius: 9px;
-  padding: 23px;
-}
-
-.card h3 {
-  margin: 10px 0;
-}
-
-.order {
-  display: grid;
-  grid-template-columns: 1.25fr .75fr;
-  gap: 22px;
+  grid-template-columns: 1.15fr .85fr;
   align-items: start;
+  gap: 22px;
 }
 
-.panel {
-  background: #fff;
-  border: 1px solid #dce5f7;
-  border-radius: 10px;
-  padding: 24px;
+.orderPanel {
+  padding: 28px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  box-shadow: 0 12px 40px rgba(16,29,53,.035);
 }
 
-.item {
+.panelHeading {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  margin-bottom: 25px;
+}
+
+.panelHeading > span {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  border: 1px solid var(--gold);
+  color: var(--gold);
+  font-size: 11px;
+}
+
+.panelHeading h3 {
+  margin: 0 0 6px;
+  color: var(--navy);
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 22px;
+  font-weight: 500;
+}
+
+.panelHeading p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.garmentRow {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 12px;
   padding: 14px 0;
-  border-bottom: 1px solid #eee;
+  border-bottom: 1px solid #eeeae2;
+}
+
+.garmentRow strong {
+  display: block;
+  font-size: 12px;
+  color: var(--ink);
+}
+
+.garmentRow small {
+  display: block;
+  margin-top: 5px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.quantityControl {
+  display: flex;
+  align-items: center;
   gap: 12px;
 }
 
-.item small {
-  display: block;
-  color: #777;
-  margin-top: 5px;
-}
-
-.qty {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.qty button {
-  width: 30px;
-  height: 30px;
-  border: 1px solid #ddd;
-  background: #fff;
-  border-radius: 5px;
+.quantityControl button {
+  width: 32px;
+  height: 32px;
+  border: 1px solid #dcd6c9;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--navy);
   cursor: pointer;
 }
 
-.qty strong {
+.quantityControl button:hover {
+  background: var(--navy);
+  color: white;
+}
+
+.quantityControl strong {
   min-width: 16px;
   text-align: center;
 }
 
-.field {
-  display: block;
-  margin: 15px 0;
-}
-
-.field span {
-  display: block;
+.selectionSummary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 22px;
+  padding: 17px;
+  background: #f3f0e8;
+  color: var(--navy);
   font-size: 12px;
-  font-weight: 700;
-  margin-bottom: 7px;
 }
 
-.field input,
-.field select,
-.field textarea {
-  width: 100%;
-  padding: 13px;
-  border: 1px solid #ddd;
-  border-radius: 5px;
-  background: #fff;
+.selectionSummary strong {
+  color: var(--blue);
+  font-size: 17px;
 }
 
-.total {
-  font-size: 25px;
-  font-weight: 800;
+.detailsPanel {
+  position: sticky;
+  top: 15px;
 }
 
-.footer {
-  background: #071b56;
-  color: #fff;
-  padding: 35px 0;
-}
-
-.footer p {
-  color: #aaa;
-  font-size: 13px;
-}
-
-/* Admin dashboard */
-
-.adminShell {
-  max-width: 1120px;
-  margin: auto;
-  padding: 0 22px 60px;
-}
-
-.adminTop {
-  height: 76px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  border-bottom: 1px solid #dce5f7;
-}
-
-.adminTop .logo span {
-  font-size: 11px;
-  letter-spacing: 2px;
-  color: #1550bb;
-  margin-left: 8px;
-}
-
-.adminBack {
-  font-size: 13px;
-  font-weight: 700;
-  color: #1749a4;
-}
-
-.adminIntro {
-  padding: 38px 0 24px;
-}
-
-.adminEyebrow {
-  font-size: 11px;
-  letter-spacing: 2px;
-  color: #1749a4;
-  font-weight: 800;
-}
-
-.adminIntro h1 {
-  font-size: 38px;
-  letter-spacing: -1.5px;
-  margin: 10px 0;
-}
-
-.adminIntro p,
-.adminListHead p {
-  color: #777;
-  font-size: 14px;
-}
-
-.stats {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 12px;
-}
-
-.stats article {
-  background: #fff;
-  border: 1px solid #dce5f7;
-  border-radius: 9px;
-  padding: 18px;
-}
-
-.stats small {
+.luxuryField {
   display: block;
-  color: #777;
-  margin-bottom: 9px;
+  margin: 17px 0;
 }
 
-.stats strong {
+.luxuryField span {
+  display: block;
+  margin-bottom: 8px;
+  color: #525b69;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.luxuryField input,
+.luxuryField select,
+.luxuryField textarea {
+  width: 100%;
+  min-height: 45px;
+  padding: 12px 13px;
+  border: 1px solid #dedbd3;
+  border-radius: 2px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 13px;
+}
+
+.luxuryField textarea {
+  resize: vertical;
+}
+
+.checkoutBox {
+  margin-top: 25px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+
+.checkoutBox > div {
+  display: flex;
+  justify-content: space-between;
+  margin: 12px 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.checkoutBox > div strong {
+  color: var(--navy);
+}
+
+.checkoutBox .checkoutTotal {
+  align-items: center;
+  color: var(--navy);
+  font-weight: 700;
+}
+
+.checkoutTotal strong {
   font-size: 25px;
 }
 
-.adminOrders {
-  padding-top: 36px;
-}
-
-.adminListHead {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 15px;
-  margin-bottom: 16px;
-}
-
-.adminListHead h2 {
-  margin: 0;
-}
-
-.adminListHead select,
-.orderActions select {
-  padding: 10px;
-  border: 1px solid #d5dbea;
-  border-radius: 6px;
-  background: white;
-}
-
-.emptyOrders {
-  background: white;
-  border: 1px dashed #cbd5e8;
-  border-radius: 10px;
-  padding: 40px;
-  text-align: center;
-}
-
-.emptyOrders p {
-  color: #777;
-}
-
-.orderCard {
-  background: white;
-  border: 1px solid #dce5f7;
-  border-radius: 10px;
-  padding: 20px;
+.checkoutButton {
+  width: 100%;
   margin: 12px 0;
 }
 
-.orderCardHead,
-.orderActions {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-.orderCardHead small {
+.checkoutBox > small {
   display: block;
-  color: #777;
-  font-size: 11px;
-  margin-top: 5px;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.7;
 }
 
-.orderAmount {
-  font-size: 20px;
+.orderNotice {
+  padding: 13px;
+  background: #f2eee4;
+  color: var(--navy);
+  border-left: 3px solid var(--gold);
+  font-size: 12px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.contactBanner {
+  padding: 90px 25px;
+  text-align: center;
+  color: white;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(201,166,107,.16), transparent 45%),
+    var(--navy-deep);
+}
+
+.contactBanner h2 {
+  color: white;
+}
+
+.contactBanner p {
+  max-width: 470px;
+  margin: 0 auto 25px;
+  color: #c2cad4;
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.contactLocation {
+  margin-top: 45px;
+  color: var(--gold);
+  font-size: 9px;
+  letter-spacing: 2px;
+}
+
+.luxuryFooter {
+  padding: 40px 20px;
+  text-align: center;
+  background: #060e1b;
+  color: white;
+}
+
+.luxuryFooter .luxuryLogo {
+  color: white;
+}
+
+.luxuryFooter p {
+  color: #c1c6ce;
+  font-size: 12px;
+}
+
+.luxuryFooter small {
+  display: block;
+  margin-top: 22px;
+  color: #929aa5;
+  font-size: 10px;
+}
+
+/* ADMIN LUXURY THEME */
+
+.adminPage {
+  min-height: 100vh !important;
+  padding: 25px !important;
+  background: #f5f2eb !important;
+  color: var(--navy) !important;
+  font-family: 'DM Sans', Arial, sans-serif !important;
+}
+
+.adminPage > div {
+  max-width: 1160px !important;
+}
+
+.adminPage header {
+  border-bottom: 1px solid #ded7ca !important;
+  padding: 18px 0 !important;
+}
+
+.adminPage header b {
+  color: var(--navy) !important;
+  letter-spacing: 2px;
+}
+
+.adminPage h1,
+.adminPage h2,
+.adminPage h3 {
+  color: var(--navy) !important;
+}
+
+.adminPage section > p:first-child {
+  color: #a17b42 !important;
+  letter-spacing: 2px;
+  font-size: 10px;
   font-weight: 800;
 }
 
-.orderMeta {
-  display: flex;
-  gap: 14px;
-  flex-wrap: wrap;
-  color: #555;
-  font-size: 12px;
-  margin: 16px 0;
+.adminPage article {
+  border: 1px solid #e6dfd2 !important;
+  border-radius: 4px !important;
+  box-shadow: 0 8px 25px rgba(16,29,53,.035);
 }
 
-.orderClothes {
-  background: #f4f7fd;
-  padding: 12px;
-  border-radius: 6px;
-  font-size: 13px;
+.adminPage input,
+.adminPage select,
+.adminPage textarea {
+  border: 1px solid #dcd5c8 !important;
+  border-radius: 3px !important;
+  background: #fffefa !important;
+  color: var(--navy) !important;
 }
 
-.orderNote {
-  font-size: 13px;
-  color: #555;
+.adminPage button {
+  border-radius: 3px !important;
+  transition: .2s ease;
 }
 
-.orderActions {
-  border-top: 1px solid #eee;
-  padding-top: 14px;
-  margin-top: 14px;
+.adminPage button:not(:disabled):hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
 }
 
-.orderActions label {
-  font-size: 12px;
-  font-weight: 700;
-  display: flex;
-  align-items: center;
-  gap: 8px;
+.adminPage button[style*="background: rgb(23, 73, 164)"],
+.adminPage button[style*="background: rgb(23, 73, 164)"] {
+  background: var(--navy) !important;
 }
 
-.adminWhats {
-  background: #1454c8;
+.adminPage a {
+  color: var(--blue);
+}
+
+.adminPage [role="alert"],
+.adminPage [role="status"] {
+  overflow-wrap: anywhere;
+}
+
+/* ADMIN LOGIN */
+
+.adminLoginPage {
+  min-height: 100vh;
+  padding: 25px;
+  background: var(--navy-deep);
   color: white;
-  border-radius: 5px;
-  padding: 10px 13px;
-  font-size: 12px;
-  font-weight: 700;
 }
 
-.deleteOrder {
-  border: 0;
-  background: none;
-  color: #a22;
-  cursor: pointer;
-  font-size: 12px;
+.adminLoginPage a {
+  color: var(--gold-light);
 }
 
-.adminWarning {
-  margin-top: 28px;
-  background: #fff7df;
-  border: 1px solid #f0d98b;
-  border-radius: 7px;
-  padding: 14px;
-  color: #765900;
-  font-size: 12px;
-  line-height: 1.5;
+.adminLoginPage h1 {
+  color: white;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-weight: 500;
 }
 
-/* Admin login */
-
-.adminLogin {
-  max-width: 480px;
-  margin: 0 auto;
+.adminLoginPage form {
+  border: 1px solid rgba(201,166,107,.35) !important;
+  background: #fffefa !important;
 }
 
-.adminLogin .btn {
-  width: 100%;
+/* RESPONSIVE */
+
+@media (max-width: 850px) {
+  .luxuryNav {
+    padding: 16px 22px;
+  }
+
+  .luxuryNav nav {
+    gap: 14px;
+  }
+
+  .priceBand {
+    grid-template-columns: 1fr;
+    gap: 35px;
+    padding: 65px 25px;
+  }
+
+  .luxuryOrder {
+    grid-template-columns: 1fr;
+  }
+
+  .detailsPanel {
+    position: static;
+  }
 }
 
-.adminMessage {
-  background: #fff1f0;
-  color: #8b1b13;
-  padding: 12px;
-  border-radius: 6px;
-  font-size: 13px;
-}
+@media (max-width: 650px) {
+  .announcement {
+    font-size: 8px;
+    letter-spacing: 1.4px;
+  }
 
-.adminUser {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font-size: 12px;
-}
+  .luxuryNav {
+    min-height: 72px;
+    padding: 12px 18px;
+  }
 
-.adminUser button,
-.adminRefresh {
-  border: 1px solid #cbd7ed;
-  background: #fff;
-  padding: 9px 12px;
-  border-radius: 5px;
-  cursor: pointer;
-  color: #1749a4;
-  font-weight: 700;
-}
+  .luxuryLogo {
+    font-size: 21px;
+  }
 
-.adminRefresh {
-  margin-top: 12px;
-}
-
-/* Mobile layout */
-
-@media (max-width: 760px) {
-  .navlinks {
+  .luxuryNav nav {
     display: none;
   }
 
-  .cards {
+  .navBook {
+    padding: 12px 13px;
+    font-size: 10px;
+  }
+
+  .luxuryHero {
+    min-height: 570px;
+  }
+
+  .heroContent {
+    width: auto;
+    margin: 0;
+    padding: 65px 24px;
+  }
+
+  .luxuryHero h1 {
+    font-size: clamp(47px, 13vw, 67px);
+    letter-spacing: -1.5px;
+  }
+
+  .heroContent > p {
+    font-size: 13px;
+  }
+
+  .heroGlow {
+    width: 260px;
+    height: 260px;
+    right: -100px;
+  }
+
+  .heroSideNote {
+    display: none;
+  }
+
+  .trustStrip {
+    grid-template-columns: 1fr 1fr;
+    padding: 20px 12px;
+    font-size: 10px;
+    gap: 18px 8px;
+  }
+
+  .luxurySection {
+    padding: 65px 18px;
+  }
+
+  .sectionHeading h2,
+  .priceBand h2,
+  .contactBanner h2 {
+    font-size: 40px;
+  }
+
+  .serviceGrid {
     grid-template-columns: 1fr;
   }
 
-  .order {
+  .serviceCard {
+    min-height: 235px;
+  }
+
+  .priceList {
     grid-template-columns: 1fr;
   }
 
-  .hero {
-    padding: 55px 0;
+  .orderPanel {
+    padding: 20px 15px;
   }
 
-  .section {
-    padding: 48px 0;
+  .garmentRow {
+    gap: 8px;
   }
 
-  .wrap {
-    padding: 0 18px;
-  }
-}
-
-@media (max-width: 700px) {
-  .stats {
-    grid-template-columns: repeat(2, 1fr);
+  .garmentRow strong {
+    font-size: 11px;
   }
 
-  .adminIntro h1 {
-    font-size: 31px;
+  .quantityControl {
+    gap: 8px;
   }
 
-  .adminListHead {
-    align-items: flex-start;
-    flex-direction: column;
+  .quantityControl button {
+    width: 30px;
+    height: 30px;
+  }
+
+  .contactBanner {
+    padding: 70px 20px;
+  }
+
+  .adminPage {
+    padding: 16px !important;
+  }
+
+  .adminPage header {
+    align-items: flex-start !important;
+  }
+
+  .adminPage header > div {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .adminPage header span {
+    overflow-wrap: anywhere;
+  }
+
+  .adminPage h1 {
+    font-size: 31px !important;
+  }
+
+  .adminPage article {
+    padding: 16px !important;
   }
 }
