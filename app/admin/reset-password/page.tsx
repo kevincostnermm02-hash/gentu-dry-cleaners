@@ -14,15 +14,15 @@ export default function ResetPasswordPage() {
   useEffect(() => {
     let active = true;
 
-    const client = supabaseClient;
-
-    if (!client) {
+    if (!supabaseClient) {
       setMessage("Supabase connection is unavailable.");
       return;
     }
 
+    const client = supabaseClient!;
+
     async function checkRecoverySession() {
-      const { data, error } = await client.auth.getSession();
+      const { data, error } = await client!.auth.getSession();
 
       if (!active) return;
 
@@ -40,7 +40,7 @@ export default function ResetPasswordPage() {
 
     const {
       data: { subscription },
-    } = client.auth.onAuthStateChange((event, session) => {
+    } = client!.auth.onAuthStateChange((event, session) => {
       if (!active) return;
 
       if (event === "PASSWORD_RECOVERY" && session) {
@@ -59,12 +59,12 @@ export default function ResetPasswordPage() {
     e.preventDefault();
     setMessage("");
 
-    const client = supabaseClient;
-
-    if (!client) {
+    if (!supabaseClient) {
       setMessage("Supabase connection is unavailable.");
       return;
     }
+
+    const client = supabaseClient!;
 
     if (password.length < 8) {
       setMessage("Password must contain at least 8 characters.");
@@ -78,7 +78,7 @@ export default function ResetPasswordPage() {
 
     setLoading(true);
 
-    const { error } = await client.auth.updateUser({ password });
+    const { error } = await client!.auth.updateUser({ password });
 
     setLoading(false);
 
@@ -91,7 +91,9 @@ export default function ResetPasswordPage() {
     setConfirmPassword("");
     setReady(false);
 
-    setMessage("Password updated successfully. You can now return to admin login.");
+    setMessage(
+      "Password updated successfully. You can now return to admin login."
+    );
   }
 
   return (
@@ -104,9 +106,7 @@ export default function ResetPasswordPage() {
           Reset Admin Password
         </h1>
 
-        <p className="text-slate-600">
-          Gentu's Dry Cleaners
-        </p>
+        <p className="text-slate-600">Gentu's Dry Cleaners</p>
 
         {ready && (
           <>
@@ -147,7 +147,10 @@ export default function ResetPasswordPage() {
         )}
 
         {message && (
-          <p role="status" className="rounded-lg bg-slate-100 p-3 text-sm text-slate-700">
+          <p
+            role="status"
+            className="rounded-lg bg-slate-100 p-3 text-sm text-slate-700"
+          >
             {message}
           </p>
         )}
