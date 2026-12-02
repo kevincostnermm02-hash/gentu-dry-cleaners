@@ -1,13 +1,8 @@
 
 "use client";
 
-import {
-  useEffect,
-  useMemo,
-  useState,
-  type CSSProperties,
-  type FormEvent,
-} from "react";
+import { useEffect, useMemo, useState } from "react";
+import type { FormEvent, CSSProperties } from "react";
 import { supabase } from "../../lib/supabase";
 
 type Order = {
@@ -46,6 +41,34 @@ export default function AdminPage() {
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+
+  const inputStyle: CSSProperties = {
+    width: "100%",
+    padding: 13,
+    border: "1px solid #d8dfeb",
+    borderRadius: 7,
+    background: "white",
+    marginTop: 6,
+    color: "#17243b",
+  };
+
+  const cardStyle: CSSProperties = {
+    background: "white",
+    border: "1px solid #e0e6f0",
+    borderRadius: 12,
+    padding: 18,
+    marginBottom: 15,
+  };
+
+  const buttonStyle: CSSProperties = {
+    background: "#1749a4",
+    color: "white",
+    border: 0,
+    borderRadius: 7,
+    padding: "12px 18px",
+    cursor: "pointer",
+    fontWeight: 700,
+  };
 
   async function loadOrders() {
     const client = supabase;
@@ -142,7 +165,23 @@ export default function AdminPage() {
     }
   }
 
-  async function forgotPassword() {
+  async function logout() {
+    const client = supabase;
+
+    if (!client) return;
+
+    const { error } = await client.auth.signOut();
+
+    if (error) {
+      setMessage(error.message);
+    } else {
+      setUser(null);
+      setOrders([]);
+      setMessage("");
+    }
+  }
+
+  async function updateStatus(id: string, status: string) {
     const client = supabase;
 
     if (!client) {
@@ -150,42 +189,7 @@ export default function AdminPage() {
       return;
     }
 
-    if (!email.trim()) {
-      setMessage("Enter your admin email first.");
-      return;
-    }
-
-    setBusy(true);
     setMessage("");
-
-    const { error } = await client.auth.resetPasswordForEmail(
-      email.trim(),
-      {
-        redirectTo:
-          `${window.location.origin}/admin/reset-password`,
-      }
-    );
-
-    setBusy(false);
-
-    if (error) {
-      setMessage(error.message);
-    } else {
-      setMessage(
-        "Password recovery email sent. Check your inbox and spam folder."
-      );
-    }
-  }
-
-  async function logout() {
-    const client = supabase;
-    if (client) await client.auth.signOut();
-  }
-
-  async function updateStatus(id: string, status: string) {
-    const client = supabase;
-
-    if (!client) return;
 
     const { error } = await client
       .from("orders")
@@ -202,11 +206,16 @@ export default function AdminPage() {
   async function deleteOrder(id: string) {
     const client = supabase;
 
-    if (!client) return;
-
-    if (!window.confirm("Delete this order permanently?")) {
+    if (!client) {
+      setMessage("Supabase connection is unavailable.");
       return;
     }
+
+    const confirmed = window.confirm(
+      "Are you sure you want to permanently delete this order?"
+    );
+
+    if (!confirmed) return;
 
     const { error } = await client
       .from("orders")
@@ -220,13 +229,11 @@ export default function AdminPage() {
     }
   }
 
-  const filteredOrders = useMemo(
-    () =>
-      filter === "All"
-        ? orders
-        : orders.filter((order) => order.status === filter),
-    [filter, orders]
-  );
+  const filteredOrders = useMemo(() => {
+    if (filter === "All") return orders;
+
+    return orders.filter((order) => order.status === filter);
+  }, [filter, orders]);
 
   const totalValue = orders
     .filter((order) => order.status !== "Cancelled")
@@ -235,33 +242,13 @@ export default function AdminPage() {
       0
     );
 
-  const inputStyle: CSSProperties = {
-    width: "100%",
-    padding: 13,
-    border: "1px solid #d8dfeb",
-    borderRadius: 7,
-    background: "white",
-    marginTop: 6,
-    color: "#17243b",
-  };
+  const newOrders = orders.filter(
+    (order) => order.status === "New"
+  ).length;
 
-  const cardStyle: CSSProperties = {
-    background: "white",
-    border: "1px solid #e0e6f0",
-    borderRadius: 12,
-    padding: 18,
-    marginBottom: 15,
-  };
-
-  const buttonStyle: CSSProperties = {
-    background: "#1749a4",
-    color: "white",
-    border: 0,
-    borderRadius: 7,
-    padding: "12px 18px",
-    cursor: "pointer",
-    fontWeight: 700,
-  };
+  const inProgress = orders.filter((order) =>
+    ["Received", "Washing", "Ironing"].includes(order.status)
+  ).length;
 
   if (!user) {
     return (
@@ -295,7 +282,7 @@ export default function AdminPage() {
             </h1>
 
             <p style={{ color: "#667085" }}>
-              Sign in with your authorized admin account.
+              Sign in with your authorized Supabase admin account.
             </p>
           </section>
 
@@ -312,10 +299,10 @@ export default function AdminPage() {
               <input
                 type="email"
                 required
+                autoComplete="username"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 style={inputStyle}
-                autoComplete="email"
               />
             </label>
 
@@ -324,10 +311,10 @@ export default function AdminPage() {
               <input
                 type="password"
                 required
+                autoComplete="current-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 style={inputStyle}
-                autoComplete="current-password"
               />
             </label>
 
@@ -341,29 +328,12 @@ export default function AdminPage() {
                 opacity: busy ? 0.6 : 1,
               }}
             >
-              {busy ? "Please wait..." : "Sign in"}
-            </button>
-
-            <button
-              type="button"
-              onClick={forgotPassword}
-              disabled={busy || !supabase}
-              style={{
-                width: "100%",
-                marginTop: 14,
-                padding: 10,
-                background: "transparent",
-                border: 0,
-                color: "#1749a4",
-                fontWeight: 700,
-                cursor: "pointer",
-              }}
-            >
-              Forgot password?
+              {busy ? "Signing in..." : "Sign in"}
             </button>
 
             {message && (
               <p
+                role="alert"
                 style={{
                   color: "#b42318",
                   marginTop: 15,
@@ -373,6 +343,16 @@ export default function AdminPage() {
                 {message}
               </p>
             )}
+
+            <p style={{ marginTop: 18, fontSize: 13 }}>
+              Forgot your password?{" "}
+              <a
+                href="/admin/reset-password"
+                style={{ color: "#1749a4" }}
+              >
+                Reset password
+              </a>
+            </p>
           </form>
 
           <p style={{ color: "#667085", fontSize: 12 }}>
@@ -437,6 +417,21 @@ export default function AdminPage() {
           </button>
         </section>
 
+        {message && (
+          <p
+            role="alert"
+            style={{
+              color: "#b42318",
+              background: "#fff1f0",
+              padding: 12,
+              borderRadius: 8,
+              overflowWrap: "anywhere",
+            }}
+          >
+            {message}
+          </p>
+        )}
+
         <section
           style={{
             display: "grid",
@@ -446,16 +441,8 @@ export default function AdminPage() {
         >
           {[
             ["Total orders", orders.length],
-            [
-              "New orders",
-              orders.filter((o) => o.status === "New").length,
-            ],
-            [
-              "In progress",
-              orders.filter((o) =>
-                ["Received", "Washing", "Ironing"].includes(o.status)
-              ).length,
-            ],
+            ["New orders", newOrders],
+            ["In progress", inProgress],
             [
               "Estimated value",
               `₦${totalValue.toLocaleString("en-NG")}`,
@@ -496,12 +483,6 @@ export default function AdminPage() {
             </select>
           </div>
 
-          {message && (
-            <p style={{ color: "#b42318", overflowWrap: "anywhere" }}>
-              {message}
-            </p>
-          )}
-
           {filteredOrders.length === 0 ? (
             <article style={cardStyle}>
               <h3>No orders found</h3>
@@ -533,7 +514,9 @@ export default function AdminPage() {
 
                   <strong style={{ fontSize: 21 }}>
                     ₦
-                    {Number(order.estimated_amount).toLocaleString("en-NG")}
+                    {Number(order.estimated_amount || 0).toLocaleString(
+                      "en-NG"
+                    )}
                   </strong>
                 </div>
 
@@ -544,7 +527,7 @@ export default function AdminPage() {
                   <br />
                   <b>Collection:</b> {order.collection_method}
                   <br />
-                  <b>Items:</b> {order.total_items}
+                  <b>Total items:</b> {order.total_items}
                   <br />
                   <b>Address:</b>{" "}
                   {order.customer_address || "Not provided"}
@@ -561,7 +544,8 @@ export default function AdminPage() {
                   <p style={{ marginBottom: 0 }}>
                     {(order.items || [])
                       .map(
-                        (item) => `${item.name} × ${item.quantity}`
+                        (item) =>
+                          `${item.name} × ${item.quantity}`
                       )
                       .join(" · ")}
                   </p>
@@ -575,7 +559,8 @@ export default function AdminPage() {
 
                 {order.special_instructions && (
                   <p>
-                    <b>Instructions:</b> {order.special_instructions}
+                    <b>Instructions:</b>{" "}
+                    {order.special_instructions}
                   </p>
                 )}
 
@@ -590,6 +575,7 @@ export default function AdminPage() {
                 >
                   <label>
                     <b>Status: </b>
+
                     <select
                       value={order.status}
                       onChange={(e) =>
@@ -609,7 +595,10 @@ export default function AdminPage() {
                   </label>
 
                   <a
-                    href={`https://wa.me/${order.customer_phone.replace(/\D/g, "")}`}
+                    href={`https://wa.me/${order.customer_phone.replace(
+                      /\D/g,
+                      ""
+                    )}`}
                     target="_blank"
                     rel="noreferrer"
                     style={{
