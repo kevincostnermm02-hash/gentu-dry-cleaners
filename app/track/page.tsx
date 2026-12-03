@@ -1,20 +1,14 @@
 
 "use client";
 
-import { useState } from "react";
-import type { FormEvent } from "react";
-import { supabase } from "../../lib/supabase";
+import { FormEvent, useState } from "react";
+import { supabase } from "@/lib/supabase";
 
 type Order = {
-  order_number?: string | null;
-  status?: string | null;
-  service?: string | null;
-  collection_method?: string | null;
-  customer_name?: string | null;
-  customer_address?: string | null;
-  preferred_date?: string | null;
-  total_items?: number | null;
-  estimated_amount?: number | null;
+  order_number: string;
+  status: string;
+  service: string;
+  collection_method: string;
 };
 
 const steps = [
@@ -27,496 +21,391 @@ const steps = [
   "Delivered",
 ];
 
-function money(value: number) {
-  return `₦${value.toLocaleString("en-NG")}`;
-}
+const businessLocation =
+  "Gentu's Dry Cleaners, Amuloko, Ifedapo, Ibadan, Nigeria";
 
-export default function TrackOrderPage() {
+export default function TrackPage() {
   const [orderNumber, setOrderNumber] = useState("");
   const [order, setOrder] = useState<Order | null>(null);
-  const [notice, setNotice] = useState("");
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
-  async function trackOrder(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
+  async function handleTrack(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
 
-    if (!orderNumber.trim()) {
-      setNotice("Please enter your order number.");
-      return;
-    }
+    const number = orderNumber.trim();
 
-    if (!supabase) {
-      setNotice("Order tracking is currently unavailable.");
+    if (!number) {
+      setError("Please enter your order number.");
       return;
     }
 
     setLoading(true);
-    setNotice("");
+    setError("");
     setOrder(null);
 
-    try {
-      const { data, error } = await supabase.rpc("track_order", {
-        p_order_number: orderNumber.trim(),
-      });
+    const { data, error: trackingError } = await supabase.rpc(
+      "track_order",
+      { p_order_number: number }
+    );
 
-      if (error) {
-        setNotice(
-          "Unable to track this order. Please check the order number."
-        );
-        return;
-      }
+    setLoading(false);
 
-      const result = Array.isArray(data) ? data[0] : data;
-
-      if (!result || typeof result !== "object") {
-        setNotice("No order was found. Please check your order number.");
-        return;
-      }
-
-      setOrder(result as Order);
-    } catch {
-      setNotice("Something went wrong. Please try again.");
-    } finally {
-      setLoading(false);
+    if (trackingError) {
+      setError("We could not check your order. Please try again.");
+      return;
     }
+
+    const rows = data as Order[] | null;
+    const foundOrder = rows?.[0];
+
+    if (!foundOrder) {
+      setError("Order not found. Please check your order number.");
+      return;
+    }
+
+    setOrder(foundOrder);
   }
 
-  const status = order?.status ?? "";
-  const currentStep = steps.indexOf(status);
-  const address = order?.customer_address;
-  const hasAddress =
-    typeof address === "string" && address.trim() !== "";
+  const currentStatus = order?.status?.toLowerCase();
+  const currentStep = steps.findIndex(
+    (step) => step.toLowerCase() === currentStatus
+  );
+
+  const isCancelled = currentStatus === "cancelled";
 
   return (
     <main className="trackingPage">
-      <div className="trackingCard">
+      <div className="topBar">
+        <a href="/" className="brand">GENTU'S</a>
+        <a href="/" className="backLink">← Home</a>
+      </div>
 
-        <a href="/" className="trackingBack">
-          ← Back to Gentu's
-        </a>
-
-        <div className="trackingBrand">GENTU'S</div>
-        <div className="trackingSubtitle">DRY CLEANERS</div>
-
-        <div className="trackingEyebrow">
-          YOUR LAUNDRY, YOUR WAY
-        </div>
-
-        <h1>
-          Track your <em>order.</em>
-        </h1>
-
-        <p className="trackingIntro">
-          Enter the order number you received when you placed
-          your laundry order to see its latest status.
+      <section className="intro">
+        <p className="eyebrow">GENTU'S DRY CLEANERS</p>
+        <h1>Track your order.</h1>
+        <p>
+          Enter your order number to see the latest progress of your laundry.
         </p>
+      </section>
 
-        <form onSubmit={trackOrder} className="trackingForm">
-
-          <label htmlFor="orderNumber">
-            Your order number
-          </label>
-
+      <section className="searchCard">
+        <form onSubmit={handleTrack}>
+          <label htmlFor="orderNumber">Your order number</label>
           <input
             id="orderNumber"
             value={orderNumber}
-            onChange={(e) => setOrderNumber(e.target.value)}
-            placeholder="Example: GT-12345678"
+            onChange={(event) => setOrderNumber(event.target.value)}
+            placeholder="Example: GT-57385862"
             autoCapitalize="characters"
-            required
           />
-
           <button type="submit" disabled={loading}>
             {loading ? "Checking order..." : "Track my order →"}
           </button>
-
         </form>
 
-        {notice && (
-          <div className="trackingNotice" role="status">
-            {notice}
+        {error && <p className="errorMessage">{error}</p>}
+      </section>
+
+      {order && (
+        <section className="resultCard">
+          <div className="orderHeading">
+            <div>
+              <p className="eyebrow">ORDER NUMBER</p>
+              <h2>{order.order_number}</h2>
+            </div>
+            <span className="serviceBadge">{order.service}</span>
           </div>
-        )}
 
-        {order && (
-          <section className="trackingResult">
+          <div className="divider" />
 
-            <div className="trackingResultTop">
-              <div>
-                <span className="trackingLabel">
-                  ORDER NUMBER
-                </span>
+          <h3>Order progress</h3>
 
-                <h2>{order.order_number ?? "Unavailable"}</h2>
-              </div>
+          {isCancelled ? (
+            <p className="cancelled">This order has been cancelled.</p>
+          ) : (
+            <div className="timeline">
+              {steps.map((step, index) => {
+                const completed = currentStep >= index;
+                const active = currentStep === index;
 
-              <span className="trackingStatus">
-                {status}
-              </span>
-            </div>
-
-            <div className="trackingDivider" />
-
-            <h3>Order progress</h3>
-
-            {status === "Cancelled" ? (
-              <p className="trackingNotice">
-                This order has been cancelled.
-                Please contact our team for assistance.
-              </p>
-            ) : (
-              <div className="trackingTimeline">
-                {steps.map((step, index) => {
-                  const completed =
-                    currentStep >= 0 && index <= currentStep;
-
-                  return (
-                    <div className="trackingStep" key={step}>
-                      <span
-                        className={
-                          completed ? "stepDot done" : "stepDot"
-                        }
-                      >
-                        {completed ? "✓" : ""}
-                      </span>
-
-                      <span
-                        className={
-                          completed ? "stepText active" : "stepText"
-                        }
-                      >
-                        {step}
-                      </span>
+                return (
+                  <div className="timelineItem" key={step}>
+                    <div
+                      className={`stepIcon ${completed ? "completed" : ""} ${
+                        active ? "active" : ""
+                      }`}
+                    >
+                      {completed ? "✓" : ""}
                     </div>
-                  );
-                })}
-              </div>
-            )}
-
-            <div className="trackingDivider" />
-
-            <h3>Order details</h3>
-
-            <div className="trackingDetail">
-              <span>Customer</span>
-              <strong>{order.customer_name ?? "Not provided"}</strong>
+                    <span className={completed ? "stepDone" : "stepPending"}>
+                      {step}
+                    </span>
+                  </div>
+                );
+              })}
             </div>
+          )}
 
-            <div className="trackingDetail">
-              <span>Service</span>
-              <strong>{order.service ?? "Not provided"}</strong>
-            </div>
+          <div className="divider" />
 
-            <div className="trackingDetail">
-              <span>Collection</span>
-              <strong>
-                {order.collection_method ?? "Not provided"}
-              </strong>
-            </div>
+          <h3>Order details</h3>
 
-            <div className="trackingDetail">
-              <span>Preferred date</span>
-              <strong>{order.preferred_date ?? "Not provided"}</strong>
-            </div>
+          <div className="detailRow">
+            <span>Service</span>
+            <strong>{order.service}</strong>
+          </div>
 
-            <div className="trackingDetail">
-              <span>Total items</span>
-              <strong>{order.total_items ?? 0}</strong>
-            </div>
+          <div className="detailRow">
+            <span>Collection method</span>
+            <strong>{order.collection_method}</strong>
+          </div>
 
-            <div className="trackingDetail">
-              <span>Estimated amount</span>
-              <strong>
-                {typeof order.estimated_amount === "number"
-                  ? money(order.estimated_amount)
-                  : "Not provided"}
-              </strong>
-            </div>
+          <p className="privacyNote">
+            Your personal details are kept private. This tracking page only
+            displays basic order information.
+          </p>
+        </section>
+      )}
 
-            {hasAddress && (
-              <a
-                className="trackingMapLink"
-                href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`}
-                target="_blank"
-                rel="noreferrer"
-              >
-                View collection address on map ↗
-              </a>
-            )}
+      <section className="locationCard">
+        <p className="eyebrow">FIND OUR BUSINESS</p>
+        <h3>Gentu's Dry Cleaners</h3>
+        <p>Amuloko, Ifedapo, Ibadan, Nigeria</p>
 
-            <p className="trackingHelp">
-              Need help? Call{" "}
-              <a href="tel:+2348128750911">
-                +234 812 875 0911
-              </a>.
-            </p>
+        <div className="mapFrame">
+          <iframe
+            title="Gentu's Dry Cleaners location"
+            src="https://maps.google.com/maps?q=Gentu's%20Dry%20Cleaners%2C%20Amuloko%2C%20Ifedapo%2C%20Ibadan%2C%20Nigeria&z=14&output=embed"
+            loading="lazy"
+            referrerPolicy="no-referrer-when-downgrade"
+          />
+        </div>
 
-          </section>
-        )}
+        <a
+          className="mapButton"
+          href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+            businessLocation
+          )}`}
+          target="_blank"
+          rel="noreferrer"
+        >
+          Open location in Google Maps →
+        </a>
+      </section>
 
-        <footer className="trackingFooter">
-          CLEAN CARE. FRESH CONFIDENCE.
-          <br />
-          Amuloko · Ifedapo · Ibadan
-        </footer>
-
-      </div>
+      <footer>
+        <p>Clean care. Fresh confidence.</p>
+        <a href="https://wa.me/2348128750911">
+          Contact Gentu's on WhatsApp
+        </a>
+      </footer>
 
       <style jsx>{`
         .trackingPage {
           min-height: 100vh;
-          background: #f5f2eb;
-          color: #101d35;
-          padding: 28px 16px;
+          background: #f7f5ef;
+          color: #142239;
+          padding: 22px 18px 40px;
           font-family: Arial, sans-serif;
         }
-
-        .trackingCard {
-          max-width: 620px;
-          margin: 0 auto;
-          background: #fff;
-          border: 1px solid #e8e0d1;
-          border-radius: 18px;
-          padding: 28px;
+        .topBar {
+          max-width: 760px;
+          margin: 0 auto 48px;
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
         }
-
-        .trackingBack {
-          color: #172944;
-          text-decoration: none;
-          font-size: 14px;
-        }
-
-        .trackingBrand {
-          margin-top: 35px;
-          font-size: 32px;
+        .brand {
           font-weight: 800;
-          letter-spacing: 5px;
-        }
-
-        .trackingSubtitle {
-          color: #bd985c;
-          letter-spacing: 5px;
-          font-size: 12px;
-          font-weight: bold;
-          margin-top: 5px;
-        }
-
-        .trackingEyebrow {
-          color: #bd985c;
-          font-size: 11px;
-          font-weight: bold;
-          letter-spacing: 2px;
-          margin-top: 45px;
-        }
-
-        h1 {
-          font-family: Georgia, serif;
-          font-size: clamp(38px, 9vw, 55px);
-          font-weight: normal;
-          margin: 12px 0;
-        }
-
-        h1 em {
-          color: #bd985c;
-        }
-
-        .trackingIntro {
-          color: #667085;
-          line-height: 1.7;
-          font-size: 15px;
-        }
-
-        .trackingForm {
-          margin-top: 28px;
-          display: grid;
-          gap: 12px;
-        }
-
-        .trackingForm label {
-          font-size: 13px;
-          font-weight: bold;
-        }
-
-        .trackingForm input {
-          width: 100%;
-          box-sizing: border-box;
-          padding: 16px;
-          border: 1px solid #d8d2c7;
-          border-radius: 9px;
-          font-size: 16px;
-          color: #101d35;
-          background: white;
-        }
-
-        .trackingForm button {
-          padding: 17px;
-          background: #c5a36a;
-          border: 0;
-          border-radius: 9px;
-          color: #101d35;
-          font-weight: bold;
-          font-size: 15px;
-          cursor: pointer;
-        }
-
-        .trackingForm button:disabled {
-          opacity: .6;
-          cursor: not-allowed;
-        }
-
-        .trackingNotice {
-          background: #fff4e2;
-          color: #76521d;
-          padding: 14px;
-          border-radius: 9px;
-          margin-top: 18px;
-          line-height: 1.5;
-        }
-
-        .trackingResult {
-          margin-top: 30px;
-          padding: 20px;
-          background: #faf9f6;
-          border: 1px solid #e7dfd0;
-          border-radius: 12px;
-        }
-
-        .trackingResultTop {
-          display: flex;
-          flex-wrap: wrap;
-          align-items: center;
-          justify-content: space-between;
-          gap: 12px;
-        }
-
-        .trackingLabel {
-          font-size: 10px;
-          color: #8b8b8b;
-          letter-spacing: 1px;
-        }
-
-        .trackingResult h2 {
-          font-size: 19px;
-          margin: 7px 0 0;
-        }
-
-        .trackingStatus {
-          background: #e8dfcb;
-          color: #594421;
-          padding: 9px 12px;
-          border-radius: 20px;
-          font-size: 12px;
-          font-weight: bold;
-        }
-
-        .trackingDivider {
-          height: 1px;
-          background: #e5dfd4;
-          margin: 22px 0;
-        }
-
-        .trackingResult h3 {
-          font-family: Georgia, serif;
-          font-size: 21px;
-          font-weight: normal;
-        }
-
-        .trackingTimeline {
-          margin: 20px 0;
-        }
-
-        .trackingStep {
-          display: flex;
-          align-items: center;
-          gap: 13px;
-          min-height: 43px;
-        }
-
-        .stepDot {
-          width: 23px;
-          height: 23px;
-          border: 1px solid #c8c2b7;
-          border-radius: 50%;
-          display: grid;
-          place-items: center;
-          font-size: 13px;
-          color: white;
-          flex-shrink: 0;
-        }
-
-        .stepDot.done {
-          background: #17334a;
-          border-color: #17334a;
-        }
-
-        .stepText {
-          color: #999;
-          font-size: 14px;
-        }
-
-        .stepText.active {
-          color: #172944;
-          font-weight: bold;
-        }
-
-        .trackingDetail {
-          display: flex;
-          justify-content: space-between;
-          gap: 14px;
-          padding: 12px 0;
-          border-bottom: 1px solid #ece7df;
-          font-size: 13px;
-        }
-
-        .trackingDetail span {
-          color: #777;
-        }
-
-        .trackingDetail strong {
-          text-align: right;
-          overflow-wrap: anywhere;
-        }
-
-        .trackingMapLink {
-          display: block;
-          margin-top: 20px;
-          padding: 14px;
-          text-align: center;
-          border: 1px solid #c5a36a;
-          border-radius: 8px;
-          color: #172944;
+          letter-spacing: 3px;
+          color: #142239;
           text-decoration: none;
-          font-weight: bold;
         }
-
-        .trackingHelp {
-          margin-top: 22px;
-          font-size: 13px;
+        .backLink {
+          color: #142239;
+          text-decoration: none;
+        }
+        .intro, .searchCard, .resultCard, .locationCard {
+          max-width: 680px;
+          margin: 0 auto 22px;
+        }
+        .intro h1 {
+          font-family: Georgia, serif;
+          font-size: clamp(38px, 8vw, 56px);
+          margin: 10px 0;
+        }
+        .intro > p:last-child {
           color: #777;
           line-height: 1.6;
         }
-
-        .trackingHelp a {
-          color: #172944;
-          font-weight: bold;
-        }
-
-        .trackingFooter {
-          text-align: center;
-          margin-top: 38px;
-          color: #b08d53;
-          font-size: 10px;
+        .eyebrow {
+          color: #a88750;
+          font-size: 12px;
+          font-weight: 700;
           letter-spacing: 2px;
-          line-height: 2;
         }
-
-        @media (max-width: 480px) {
-          .trackingCard {
-            padding: 21px;
+        .searchCard, .resultCard, .locationCard {
+          background: white;
+          border: 1px solid #e5dfd2;
+          border-radius: 20px;
+          padding: 24px;
+          box-sizing: border-box;
+        }
+        label {
+          display: block;
+          font-size: 13px;
+          font-weight: 700;
+          margin-bottom: 10px;
+        }
+        input {
+          width: 100%;
+          box-sizing: border-box;
+          padding: 17px;
+          border: 1px solid #ddd6c8;
+          border-radius: 10px;
+          font-size: 16px;
+          color: #142239;
+          background: #fff;
+        }
+        button, .mapButton {
+          display: block;
+          width: 100%;
+          box-sizing: border-box;
+          margin-top: 14px;
+          padding: 17px;
+          border: 0;
+          border-radius: 10px;
+          background: #c9a66b;
+          color: #142239;
+          font-size: 16px;
+          font-weight: 700;
+          text-align: center;
+          text-decoration: none;
+          cursor: pointer;
+        }
+        button:disabled {
+          opacity: 0.65;
+        }
+        .errorMessage, .cancelled {
+          color: #b42318;
+          font-weight: 600;
+        }
+        .orderHeading {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          gap: 12px;
+          flex-wrap: wrap;
+        }
+        .orderHeading h2 {
+          font-size: 25px;
+          overflow-wrap: anywhere;
+        }
+        .serviceBadge {
+          background: #eee5d2;
+          color: #624d2d;
+          border-radius: 30px;
+          padding: 12px 16px;
+          font-weight: 700;
+        }
+        .divider {
+          height: 1px;
+          background: #e7e0d4;
+          margin: 26px 0;
+        }
+        h3 {
+          font-family: Georgia, serif;
+          font-size: 27px;
+          font-weight: 400;
+          margin: 12px 0 28px;
+        }
+        .timeline {
+          display: grid;
+          gap: 22px;
+        }
+        .timelineItem {
+          display: flex;
+          align-items: center;
+          gap: 15px;
+          font-size: 17px;
+          font-weight: 700;
+        }
+        .stepIcon {
+          width: 34px;
+          height: 34px;
+          border: 2px solid #d1cbc0;
+          border-radius: 50%;
+          flex-shrink: 0;
+          display: grid;
+          place-items: center;
+          color: white;
+        }
+        .stepIcon.completed {
+          background: #1b354a;
+          border-color: #1b354a;
+        }
+        .stepIcon.active {
+          outline: 3px solid #e8d7b7;
+        }
+        .stepPending {
+          color: #999;
+          font-weight: 400;
+        }
+        .stepDone {
+          color: #142239;
+        }
+        .detailRow {
+          display: flex;
+          justify-content: space-between;
+          gap: 15px;
+          padding: 17px 0;
+          border-bottom: 1px solid #eee8dd;
+          font-size: 14px;
+        }
+        .detailRow span {
+          color: #777;
+        }
+        .detailRow strong {
+          text-align: right;
+        }
+        .privacyNote {
+          color: #888;
+          font-size: 12px;
+          line-height: 1.6;
+          margin-top: 20px;
+        }
+        .locationCard > p:not(.eyebrow) {
+          color: #777;
+        }
+        .mapFrame {
+          height: 240px;
+          overflow: hidden;
+          border-radius: 12px;
+          margin-top: 18px;
+          background: #eee;
+        }
+        .mapFrame iframe {
+          width: 100%;
+          height: 100%;
+          border: 0;
+        }
+        footer {
+          text-align: center;
+          padding: 25px 10px;
+          color: #777;
+          font-size: 13px;
+        }
+        footer a {
+          color: #142239;
+          font-weight: 700;
+        }
+        @media (max-width: 420px) {
+          .searchCard, .resultCard, .locationCard {
+            padding: 19px;
           }
-
-          .trackingDetail {
-            font-size: 12px;
+          .detailRow {
+            font-size: 13px;
           }
         }
       `}</style>
