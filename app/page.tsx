@@ -54,6 +54,7 @@ export default function Home() {
 
   const [notice, setNotice] = useState("");
   const [sending, setSending] = useState(false);
+  const [submittedOrder, setSubmittedOrder] = useState("");
 
   const total = counts.reduce((a, b) => a + b, 0);
 
@@ -91,6 +92,7 @@ export default function Home() {
 
     setSending(true);
     setNotice("");
+    setSubmittedOrder("");
 
     const orderNumber = `GT-${Date.now().toString().slice(-8)}`;
 
@@ -141,6 +143,8 @@ export default function Home() {
         `Notes: ${form.notes || "None"}`,
         "Pickup and delivery charges are not included.",
       ].join("\n");
+
+      setSubmittedOrder(orderNumber);
 
       setNotice(
         `Thank you! Order ${orderNumber} has been saved successfully.`
@@ -195,6 +199,7 @@ export default function Home() {
           <a href="#services">Our services</a>
           <a href="#prices">Price list</a>
           <a href="#order">Place an order</a>
+          <a href="/track">Track order</a>
           <a href="#contact">Contact</a>
         </nav>
 
@@ -236,6 +241,10 @@ export default function Home() {
             <div className="heroButtons">
               <a href="#order" className="goldButton">
                 Book your laundry <span>↗</span>
+              </a>
+
+              <a href="/track" className="outlineButton">
+                Track my order →
               </a>
 
               <a href="#services" className="outlineButton">
@@ -621,6 +630,28 @@ export default function Home() {
                   </p>
                 )}
 
+                {submittedOrder && (
+                  <div className="trackingSuccess">
+                    <p>Your order has been received successfully.</p>
+
+                    <strong className="trackingOrderNumber">
+                      {submittedOrder}
+                    </strong>
+
+                    <a
+                      className="goldButton trackingButton"
+                      href={`/track?order=${encodeURIComponent(submittedOrder)}`}
+                    >
+                      Track your order →
+                    </a>
+
+                    <small>
+                      Save your order number. You can use it to check
+                      your laundry progress anytime.
+                    </small>
+                  </div>
+                )}
+
               </div>
             </aside>
 
@@ -668,6 +699,8 @@ export default function Home() {
         </a>
 
         <p>Clean care. Fresh confidence.</p>
+
+        <a href="/track">Track your order →</a>
 
         <small>
           © {new Date().getFullYear()} Gentu's Dry Cleaners.
