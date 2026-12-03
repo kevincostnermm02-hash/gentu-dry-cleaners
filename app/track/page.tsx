@@ -21,8 +21,7 @@ const steps = [
   "Delivered",
 ];
 
-const businessLocation =
-  "Gentu's Dry Cleaners, Amuloko, Ifedapo, Ibadan, Nigeria";
+const businessLocation = "7.32666,3.99165";
 
 export default function TrackPage() {
   const [orderNumber, setOrderNumber] = useState("");
@@ -74,7 +73,7 @@ export default function TrackPage() {
     }
   }
 
-  // Automatically load an order number supplied in the URL.
+  // Automatically load the order number from the tracking URL.
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const numberFromUrl = params.get("order");
@@ -100,49 +99,80 @@ export default function TrackPage() {
 
   return (
     <main className="trackingPage">
+
+      {/* HEADER */}
+
       <header className="topBar">
-        <a href="/" className="brand">GENTU'S</a>
-        <a href="/" className="backLink">← Home</a>
+        <a href="/" className="brand">
+          GENTU'S
+          <span>DRY CLEANERS</span>
+        </a>
+
+        <a href="/" className="backLink">
+          ← Home
+        </a>
       </header>
+
+      {/* INTRODUCTION */}
 
       <section className="intro">
         <p className="eyebrow">GENTU'S DRY CLEANERS</p>
+
         <h1>Track your order.</h1>
+
         <p>
-          Enter your order number to see the latest progress of your laundry.
+          Enter your order number to see the latest progress
+          of your laundry.
         </p>
       </section>
 
+      {/* ORDER SEARCH */}
+
       <section className="searchCard">
         <form onSubmit={handleSubmit}>
-          <label htmlFor="orderNumber">Your order number</label>
+          <label htmlFor="orderNumber">
+            Your order number
+          </label>
 
           <input
             id="orderNumber"
             value={orderNumber}
-            onChange={(event) => setOrderNumber(event.target.value)}
+            onChange={(event) =>
+              setOrderNumber(event.target.value)
+            }
             placeholder="Example: GT-57385862"
             autoCapitalize="characters"
             autoComplete="off"
           />
 
           <button type="submit" disabled={loading}>
-            {loading ? "Checking order..." : "Track my order →"}
+            {loading
+              ? "Checking order..."
+              : "Track my order →"}
           </button>
         </form>
 
-        {error && <p className="errorMessage">{error}</p>}
+        {error && (
+          <p className="errorMessage" role="alert">
+            {error}
+          </p>
+        )}
       </section>
+
+      {/* ORDER RESULTS */}
 
       {order && (
         <section className="resultCard">
+
           <div className="orderHeading">
             <div>
               <p className="eyebrow">ORDER NUMBER</p>
               <h2>{order.order_number}</h2>
             </div>
 
-            <span className="serviceBadge">{order.service}</span>
+            <span className="serviceBadge">
+              {order.service}
+            </span>
           </div>
 
           <div className="divider" />
@@ -164,7 +194,10 @@ export default function TrackPage() {
                 const active = currentStep === index;
 
                 return (
-                  <div className="timelineItem" key={step}>
+                  <div
+                    className="timelineItem"
+                    key={step}
+                  >
                     <div
                       className={`stepIcon ${
                         completed ? "completed" : ""
@@ -175,7 +208,9 @@ export default function TrackPage() {
 
                     <span
                       className={
-                        completed ? "stepDone" : "stepPending"
+                        completed
+                          ? "stepDone"
+                          : "stepPending"
                       }
                     >
                       {step}
@@ -201,23 +236,27 @@ export default function TrackPage() {
           </div>
 
           <p className="privacyNote">
-            Your personal details are kept private. This page only displays
-            basic order information.
+            Your personal details are kept private.
+            This page only displays basic order information.
           </p>
+
         </section>
       )}
 
+      {/* BUSINESS LOCATION */}
+
       <section className="locationCard">
+
         <p className="eyebrow">FIND OUR BUSINESS</p>
+
         <h3>Gentu's Dry Cleaners</h3>
-        <p>Amuloko, Ifedapo, Ibadan, Nigeria</p>
+
+        <p>Ona-Ara, Oyo, Nigeria</p>
 
         <div className="mapFrame">
           <iframe
-            title="Gentu's Dry Cleaners location"
-            src={`https://maps.google.com/maps?q=${encodeURIComponent(
-              businessLocation
-            )}&z=14&output=embed`}
+            title="Gentu's Dry Cleaners exact location"
+            src="https://maps.google.com/maps?q=7.32666,3.99165&z=17&output=embed"
             loading="lazy"
             referrerPolicy="no-referrer-when-downgrade"
           />
@@ -233,14 +272,20 @@ export default function TrackPage() {
         >
           Open location in Google Maps →
         </a>
+
       </section>
+
+      {/* FOOTER */}
 
       <footer>
         <p>Clean care. Fresh confidence.</p>
+
         <a href="https://wa.me/2348128750911">
           Contact Gentu's on WhatsApp
         </a>
       </footer>
+
+      {/* MOBILE-FRIENDLY STYLING */}
 
       <style jsx>{`
         .trackingPage {
@@ -264,6 +309,15 @@ export default function TrackPage() {
           letter-spacing: 3px;
           color: #142239;
           text-decoration: none;
+          display: flex;
+          flex-direction: column;
+        }
+
+        .brand span {
+          font-size: 9px;
+          letter-spacing: 2px;
+          color: #a88750;
+          margin-top: 4px;
         }
 
         .backLink {
@@ -493,6 +547,10 @@ export default function TrackPage() {
 
           .detailRow {
             font-size: 13px;
+          }
+
+          .orderHeading h2 {
+            font-size: 22px;
           }
         }
       `}</style>
