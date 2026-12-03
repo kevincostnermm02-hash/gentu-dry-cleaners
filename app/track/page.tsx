@@ -44,30 +44,43 @@ export default function TrackPage() {
     setError("");
     setOrder(null);
 
-    const { data, error: trackingError } = await supabase.rpc(
-      "track_order",
-      { p_order_number: number }
-    );
-
-    setLoading(false);
-
-    if (trackingError) {
-      setError("We could not check your order. Please try again.");
+    if (!supabase) {
+      setLoading(false);
+      setError("Connection is unavailable. Please try again later.");
       return;
     }
 
-    const rows = data as Order[] | null;
-    const foundOrder = rows?.[0];
+    try {
+      const { data, error: trackingError } = await supabase.rpc(
+        "track_order",
+        { p_order_number: number }
+      );
 
-    if (!foundOrder) {
-      setError("Order not found. Please check your order number.");
-      return;
+      if (trackingError) {
+        setError("We could not check your order. Please try again.");
+        setLoading(false);
+        return;
+      }
+
+      const rows = data as Order[] | null;
+      const foundOrder = rows?.[0];
+
+      if (!foundOrder) {
+        setError("Order not found. Please check your order number.");
+        setLoading(false);
+        return;
+      }
+
+      setOrder(foundOrder);
+      setLoading(false);
+    } catch {
+      setError("Something went wrong. Please try again.");
+      setLoading(false);
     }
-
-    setOrder(foundOrder);
   }
 
   const currentStatus = order?.status?.toLowerCase();
+
   const currentStep = steps.findIndex(
     (step) => step.toLowerCase() === currentStatus
   );
@@ -76,10 +89,14 @@ export default function TrackPage() {
 
   return (
     <main className="trackingPage">
-      <div className="topBar">
-        <a href="/" className="brand">GENTU'S</a>
-        <a href="/" className="backLink">← Home</a>
-      </div>
+      <header className="topBar">
+        <a href="/" className="brand">
+          GENTU'S
+        </a>
+        <a href="/" className="backLink">
+          ← Home
+        </a>
+      </header>
 
       <section className="intro">
         <p className="eyebrow">GENTU'S DRY CLEANERS</p>
@@ -92,13 +109,16 @@ export default function TrackPage() {
       <section className="searchCard">
         <form onSubmit={handleTrack}>
           <label htmlFor="orderNumber">Your order number</label>
+
           <input
             id="orderNumber"
             value={orderNumber}
             onChange={(event) => setOrderNumber(event.target.value)}
             placeholder="Example: GT-57385862"
             autoCapitalize="characters"
+            autoComplete="off"
           />
+
           <button type="submit" disabled={loading}>
             {loading ? "Checking order..." : "Track my order →"}
           </button>
@@ -114,6 +134,7 @@ export default function TrackPage() {
               <p className="eyebrow">ORDER NUMBER</p>
               <h2>{order.order_number}</h2>
             </div>
+
             <span className="serviceBadge">{order.service}</span>
           </div>
 
@@ -122,7 +143,13 @@ export default function TrackPage() {
           <h3>Order progress</h3>
 
           {isCancelled ? (
-            <p className="cancelled">This order has been cancelled.</p>
+            <p className="cancelled">
+              This order has been cancelled.
+            </p>
+          ) : currentStep === -1 ? (
+            <p className="cancelled">
+              Current status: {order.status}
+            </p>
           ) : (
             <div className="timeline">
               {steps.map((step, index) => {
@@ -132,13 +159,18 @@ export default function TrackPage() {
                 return (
                   <div className="timelineItem" key={step}>
                     <div
-                      className={`stepIcon ${completed ? "completed" : ""} ${
-                        active ? "active" : ""
-                      }`}
+                      className={`stepIcon ${
+                        completed ? "completed" : ""
+                      } ${active ? "active" : ""}`}
                     >
                       {completed ? "✓" : ""}
                     </div>
-                    <span className={completed ? "stepDone" : "stepPending"}>
+
+                    <span
+                      className={
+                        completed ? "stepDone" : "stepPending"
+                      }
+                    >
                       {step}
                     </span>
                   </div>
@@ -162,8 +194,8 @@ export default function TrackPage() {
           </div>
 
           <p className="privacyNote">
-            Your personal details are kept private. This tracking page only
-            displays basic order information.
+            Your personal details are kept private. This page only displays
+            basic order information.
           </p>
         </section>
       )}
@@ -176,7 +208,9 @@ export default function TrackPage() {
         <div className="mapFrame">
           <iframe
             title="Gentu's Dry Cleaners location"
-            src="https://maps.google.com/maps?q=Gentu's%20Dry%20Cleaners%2C%20Amuloko%2C%20Ifedapo%2C%20Ibadan%2C%20Nigeria&z=14&output=embed"
+            src={`https://maps.google.com/maps?q=${encodeURIComponent(
+              businessLocation
+            )}&z=14&output=embed`}
             loading="lazy"
             referrerPolicy="no-referrer-when-downgrade"
           />
@@ -209,6 +243,7 @@ export default function TrackPage() {
           padding: 22px 18px 40px;
           font-family: Arial, sans-serif;
         }
+
         .topBar {
           max-width: 760px;
           margin: 0 auto 48px;
@@ -216,48 +251,62 @@ export default function TrackPage() {
           justify-content: space-between;
           align-items: center;
         }
+
         .brand {
           font-weight: 800;
           letter-spacing: 3px;
           color: #142239;
           text-decoration: none;
         }
+
         .backLink {
           color: #142239;
           text-decoration: none;
         }
-        .intro, .searchCard, .resultCard, .locationCard {
+
+        .intro,
+        .searchCard,
+        .resultCard,
+        .locationCard {
           max-width: 680px;
           margin: 0 auto 22px;
         }
+
         .intro h1 {
           font-family: Georgia, serif;
           font-size: clamp(38px, 8vw, 56px);
           margin: 10px 0;
         }
+
         .intro > p:last-child {
           color: #777;
           line-height: 1.6;
         }
+
         .eyebrow {
           color: #a88750;
           font-size: 12px;
           font-weight: 700;
           letter-spacing: 2px;
         }
-        .searchCard, .resultCard, .locationCard {
+
+        .searchCard,
+        .resultCard,
+        .locationCard {
           background: white;
           border: 1px solid #e5dfd2;
           border-radius: 20px;
           padding: 24px;
           box-sizing: border-box;
         }
+
         label {
           display: block;
           font-size: 13px;
           font-weight: 700;
           margin-bottom: 10px;
         }
+
         input {
           width: 100%;
           box-sizing: border-box;
@@ -268,7 +317,9 @@ export default function TrackPage() {
           color: #142239;
           background: #fff;
         }
-        button, .mapButton {
+
+        button,
+        .mapButton {
           display: block;
           width: 100%;
           box-sizing: border-box;
@@ -284,13 +335,18 @@ export default function TrackPage() {
           text-decoration: none;
           cursor: pointer;
         }
+
         button:disabled {
           opacity: 0.65;
         }
-        .errorMessage, .cancelled {
+
+        .errorMessage,
+        .cancelled {
           color: #b42318;
           font-weight: 600;
+          line-height: 1.5;
         }
+
         .orderHeading {
           display: flex;
           justify-content: space-between;
@@ -298,10 +354,12 @@ export default function TrackPage() {
           gap: 12px;
           flex-wrap: wrap;
         }
+
         .orderHeading h2 {
           font-size: 25px;
           overflow-wrap: anywhere;
         }
+
         .serviceBadge {
           background: #eee5d2;
           color: #624d2d;
@@ -309,21 +367,25 @@ export default function TrackPage() {
           padding: 12px 16px;
           font-weight: 700;
         }
+
         .divider {
           height: 1px;
           background: #e7e0d4;
           margin: 26px 0;
         }
+
         h3 {
           font-family: Georgia, serif;
           font-size: 27px;
           font-weight: 400;
           margin: 12px 0 28px;
         }
+
         .timeline {
           display: grid;
           gap: 22px;
         }
+
         .timelineItem {
           display: flex;
           align-items: center;
@@ -331,6 +393,7 @@ export default function TrackPage() {
           font-size: 17px;
           font-weight: 700;
         }
+
         .stepIcon {
           width: 34px;
           height: 34px;
@@ -341,20 +404,25 @@ export default function TrackPage() {
           place-items: center;
           color: white;
         }
+
         .stepIcon.completed {
           background: #1b354a;
           border-color: #1b354a;
         }
+
         .stepIcon.active {
           outline: 3px solid #e8d7b7;
         }
+
         .stepPending {
           color: #999;
           font-weight: 400;
         }
+
         .stepDone {
           color: #142239;
         }
+
         .detailRow {
           display: flex;
           justify-content: space-between;
@@ -363,21 +431,26 @@ export default function TrackPage() {
           border-bottom: 1px solid #eee8dd;
           font-size: 14px;
         }
+
         .detailRow span {
           color: #777;
         }
+
         .detailRow strong {
           text-align: right;
         }
+
         .privacyNote {
           color: #888;
           font-size: 12px;
           line-height: 1.6;
           margin-top: 20px;
         }
+
         .locationCard > p:not(.eyebrow) {
           color: #777;
         }
+
         .mapFrame {
           height: 240px;
           overflow: hidden;
@@ -385,25 +458,32 @@ export default function TrackPage() {
           margin-top: 18px;
           background: #eee;
         }
+
         .mapFrame iframe {
           width: 100%;
           height: 100%;
           border: 0;
         }
+
         footer {
           text-align: center;
           padding: 25px 10px;
           color: #777;
           font-size: 13px;
         }
+
         footer a {
           color: #142239;
           font-weight: 700;
         }
+
         @media (max-width: 420px) {
-          .searchCard, .resultCard, .locationCard {
+          .searchCard,
+          .resultCard,
+          .locationCard {
             padding: 19px;
           }
+
           .detailRow {
             font-size: 13px;
           }
