@@ -12,6 +12,12 @@ export const metadata: Metadata = {
   description:
     "Professional laundry and dry-cleaning services in Amuloko, Ibadan. Clean care. Fresh confidence.",
 
+  icons: {
+    icon: "/gentu-icon.png",
+    shortcut: "/gentu-icon.png",
+    apple: "/gentu-icon.png",
+  },
+
   openGraph: {
     title: "Gentu's Dry Cleaners",
     description:
@@ -23,7 +29,7 @@ export const metadata: Metadata = {
         url: "/gentu-share-image.png",
         width: 1200,
         height: 630,
-        alt: "Gentu's Dry Cleaners - Clean care. Fresh confidence.",
+        alt: "Gentu's Dry Cleaners",
       },
     ],
     locale: "en_NG",
@@ -36,10 +42,6 @@ export const metadata: Metadata = {
     description:
       "Clean care. Fresh confidence. Premium laundry care in Amuloko, Ibadan.",
     images: ["/gentu-share-image.png"],
-  },
-
-  icons: {
-    icon: "/favicon.ico",
   },
 };
 
