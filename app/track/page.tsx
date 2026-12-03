@@ -2,10 +2,19 @@
 "use client";
 
 import { useState } from "react";
+import type { FormEvent } from "react";
 import { supabase } from "../../lib/supabase";
 
 type Order = {
-  [key: string]: unknown;
+  order_number?: string | null;
+  status?: string | null;
+  service?: string | null;
+  collection_method?: string | null;
+  customer_name?: string | null;
+  customer_address?: string | null;
+  preferred_date?: string | null;
+  total_items?: number | null;
+  estimated_amount?: number | null;
 };
 
 const steps = [
@@ -18,16 +27,8 @@ const steps = [
   "Delivered",
 ];
 
-function display(value: unknown) {
-  if (value === null || value === undefined || value === "") {
-    return "Not provided";
-  }
-
-  if (typeof value === "object") {
-    return JSON.stringify(value);
-  }
-
-  return String(value);
+function money(value: number) {
+  return `₦${value.toLocaleString("en-NG")}`;
 }
 
 export default function TrackOrderPage() {
@@ -36,7 +37,7 @@ export default function TrackOrderPage() {
   const [notice, setNotice] = useState("");
   const [loading, setLoading] = useState(false);
 
-  async function trackOrder(e: React.FormEvent<HTMLFormElement>) {
+  async function trackOrder(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
 
     if (!orderNumber.trim()) {
@@ -59,7 +60,9 @@ export default function TrackOrderPage() {
       });
 
       if (error) {
-        setNotice("Unable to track this order. Please check the order number.");
+        setNotice(
+          "Unable to track this order. Please check the order number."
+        );
         return;
       }
 
@@ -78,27 +81,42 @@ export default function TrackOrderPage() {
     }
   }
 
-  const status = order ? display(order.status) : "";
+  const status = order?.status ?? "";
   const currentStep = steps.indexOf(status);
   const address = order?.customer_address;
+  const hasAddress =
+    typeof address === "string" && address.trim() !== "";
 
   return (
     <main className="trackingPage">
       <div className="trackingCard">
-        <a href="/" className="trackingBack">← Back to Gentu's</a>
+
+        <a href="/" className="trackingBack">
+          ← Back to Gentu's
+        </a>
 
         <div className="trackingBrand">GENTU'S</div>
         <div className="trackingSubtitle">DRY CLEANERS</div>
 
-        <div className="trackingEyebrow">YOUR LAUNDRY, YOUR WAY</div>
-        <h1>Track your <em>order.</em></h1>
+        <div className="trackingEyebrow">
+          YOUR LAUNDRY, YOUR WAY
+        </div>
+
+        <h1>
+          Track your <em>order.</em>
+        </h1>
+
         <p className="trackingIntro">
           Enter the order number you received when you placed
           your laundry order to see its latest status.
         </p>
 
         <form onSubmit={trackOrder} className="trackingForm">
-          <label htmlFor="orderNumber">Your order number</label>
+
+          <label htmlFor="orderNumber">
+            Your order number
+          </label>
+
           <input
             id="orderNumber"
             value={orderNumber}
@@ -107,9 +125,11 @@ export default function TrackOrderPage() {
             autoCapitalize="characters"
             required
           />
+
           <button type="submit" disabled={loading}>
             {loading ? "Checking order..." : "Track my order →"}
           </button>
+
         </form>
 
         {notice && (
@@ -120,40 +140,57 @@ export default function TrackOrderPage() {
 
         {order && (
           <section className="trackingResult">
+
             <div className="trackingResultTop">
               <div>
-                <span className="trackingLabel">ORDER NUMBER</span>
-                <h2>{display(order.order_number)}</h2>
+                <span className="trackingLabel">
+                  ORDER NUMBER
+                </span>
+
+                <h2>{order.order_number ?? "Unavailable"}</h2>
               </div>
-              <span className="trackingStatus">{status}</span>
+
+              <span className="trackingStatus">
+                {status}
+              </span>
             </div>
 
             <div className="trackingDivider" />
 
             <h3>Order progress</h3>
 
-            <div className="trackingTimeline">
-              {steps.map((step, index) => {
-                const completed =
-                  currentStep >= 0 && index <= currentStep;
-
-                return (
-                  <div className="trackingStep" key={step}>
-                    <span className={completed ? "stepDot done" : "stepDot"}>
-                      {completed ? "✓" : ""}
-                    </span>
-                    <span className={completed ? "stepText active" : "stepText"}>
-                      {step}
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
-
-            {status === "Cancelled" && (
+            {status === "Cancelled" ? (
               <p className="trackingNotice">
-                This order has been cancelled. Please contact our team.
+                This order has been cancelled.
+                Please contact our team for assistance.
               </p>
+            ) : (
+              <div className="trackingTimeline">
+                {steps.map((step, index) => {
+                  const completed =
+                    currentStep >= 0 && index <= currentStep;
+
+                  return (
+                    <div className="trackingStep" key={step}>
+                      <span
+                        className={
+                          completed ? "stepDot done" : "stepDot"
+                        }
+                      >
+                        {completed ? "✓" : ""}
+                      </span>
+
+                      <span
+                        className={
+                          completed ? "stepText active" : "stepText"
+                        }
+                      >
+                        {step}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
             )}
 
             <div className="trackingDivider" />
@@ -162,37 +199,44 @@ export default function TrackOrderPage() {
 
             <div className="trackingDetail">
               <span>Customer</span>
-              <strong>{display(order.customer_name)}</strong>
+              <strong>{order.customer_name ?? "Not provided"}</strong>
             </div>
+
             <div className="trackingDetail">
               <span>Service</span>
-              <strong>{display(order.service)}</strong>
+              <strong>{order.service ?? "Not provided"}</strong>
             </div>
+
             <div className="trackingDetail">
               <span>Collection</span>
-              <strong>{display(order.collection_method)}</strong>
+              <strong>
+                {order.collection_method ?? "Not provided"}
+              </strong>
             </div>
+
             <div className="trackingDetail">
               <span>Preferred date</span>
-              <strong>{display(order.preferred_date)}</strong>
+              <strong>{order.preferred_date ?? "Not provided"}</strong>
             </div>
+
             <div className="trackingDetail">
               <span>Total items</span>
-              <strong>{display(order.total_items)}</strong>
+              <strong>{order.total_items ?? 0}</strong>
             </div>
+
             <div className="trackingDetail">
               <span>Estimated amount</span>
               <strong>
-                {order.estimated_amount !== undefined
-                  ? `₦${Number(order.estimated_amount).toLocaleString("en-NG")}`
+                {typeof order.estimated_amount === "number"
+                  ? money(order.estimated_amount)
                   : "Not provided"}
               </strong>
             </div>
 
-            {address && (
+            {hasAddress && (
               <a
                 className="trackingMapLink"
-                href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(String(address))}`}
+                href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`}
                 target="_blank"
                 rel="noreferrer"
               >
@@ -202,8 +246,11 @@ export default function TrackOrderPage() {
 
             <p className="trackingHelp">
               Need help? Call{" "}
-              <a href="tel:+2348128750911">+234 812 875 0911</a>.
+              <a href="tel:+2348128750911">
+                +234 812 875 0911
+              </a>.
             </p>
+
           </section>
         )}
 
@@ -212,6 +259,7 @@ export default function TrackOrderPage() {
           <br />
           Amuloko · Ifedapo · Ibadan
         </footer>
+
       </div>
 
       <style jsx>{`
@@ -222,6 +270,7 @@ export default function TrackOrderPage() {
           padding: 28px 16px;
           font-family: Arial, sans-serif;
         }
+
         .trackingCard {
           max-width: 620px;
           margin: 0 auto;
@@ -230,17 +279,20 @@ export default function TrackOrderPage() {
           border-radius: 18px;
           padding: 28px;
         }
+
         .trackingBack {
           color: #172944;
           text-decoration: none;
           font-size: 14px;
         }
+
         .trackingBrand {
           margin-top: 35px;
           font-size: 32px;
           font-weight: 800;
           letter-spacing: 5px;
         }
+
         .trackingSubtitle {
           color: #bd985c;
           letter-spacing: 5px;
@@ -248,6 +300,7 @@ export default function TrackOrderPage() {
           font-weight: bold;
           margin-top: 5px;
         }
+
         .trackingEyebrow {
           color: #bd985c;
           font-size: 11px;
@@ -255,29 +308,35 @@ export default function TrackOrderPage() {
           letter-spacing: 2px;
           margin-top: 45px;
         }
+
         h1 {
           font-family: Georgia, serif;
           font-size: clamp(38px, 9vw, 55px);
           font-weight: normal;
           margin: 12px 0;
         }
+
         h1 em {
           color: #bd985c;
         }
+
         .trackingIntro {
           color: #667085;
           line-height: 1.7;
           font-size: 15px;
         }
+
         .trackingForm {
           margin-top: 28px;
           display: grid;
           gap: 12px;
         }
+
         .trackingForm label {
           font-size: 13px;
           font-weight: bold;
         }
+
         .trackingForm input {
           width: 100%;
           box-sizing: border-box;
@@ -288,6 +347,7 @@ export default function TrackOrderPage() {
           color: #101d35;
           background: white;
         }
+
         .trackingForm button {
           padding: 17px;
           background: #c5a36a;
@@ -296,10 +356,14 @@ export default function TrackOrderPage() {
           color: #101d35;
           font-weight: bold;
           font-size: 15px;
+          cursor: pointer;
         }
+
         .trackingForm button:disabled {
           opacity: .6;
+          cursor: not-allowed;
         }
+
         .trackingNotice {
           background: #fff4e2;
           color: #76521d;
@@ -308,6 +372,7 @@ export default function TrackOrderPage() {
           margin-top: 18px;
           line-height: 1.5;
         }
+
         .trackingResult {
           margin-top: 30px;
           padding: 20px;
@@ -315,6 +380,7 @@ export default function TrackOrderPage() {
           border: 1px solid #e7dfd0;
           border-radius: 12px;
         }
+
         .trackingResultTop {
           display: flex;
           flex-wrap: wrap;
@@ -322,15 +388,18 @@ export default function TrackOrderPage() {
           justify-content: space-between;
           gap: 12px;
         }
+
         .trackingLabel {
           font-size: 10px;
           color: #8b8b8b;
           letter-spacing: 1px;
         }
+
         .trackingResult h2 {
           font-size: 19px;
           margin: 7px 0 0;
         }
+
         .trackingStatus {
           background: #e8dfcb;
           color: #594421;
@@ -339,25 +408,30 @@ export default function TrackOrderPage() {
           font-size: 12px;
           font-weight: bold;
         }
+
         .trackingDivider {
           height: 1px;
           background: #e5dfd4;
           margin: 22px 0;
         }
+
         .trackingResult h3 {
           font-family: Georgia, serif;
           font-size: 21px;
           font-weight: normal;
         }
+
         .trackingTimeline {
           margin: 20px 0;
         }
+
         .trackingStep {
           display: flex;
           align-items: center;
           gap: 13px;
           min-height: 43px;
         }
+
         .stepDot {
           width: 23px;
           height: 23px;
@@ -369,18 +443,22 @@ export default function TrackOrderPage() {
           color: white;
           flex-shrink: 0;
         }
+
         .stepDot.done {
           background: #17334a;
           border-color: #17334a;
         }
+
         .stepText {
           color: #999;
           font-size: 14px;
         }
+
         .stepText.active {
           color: #172944;
           font-weight: bold;
         }
+
         .trackingDetail {
           display: flex;
           justify-content: space-between;
@@ -389,13 +467,16 @@ export default function TrackOrderPage() {
           border-bottom: 1px solid #ece7df;
           font-size: 13px;
         }
+
         .trackingDetail span {
           color: #777;
         }
+
         .trackingDetail strong {
           text-align: right;
           overflow-wrap: anywhere;
         }
+
         .trackingMapLink {
           display: block;
           margin-top: 20px;
@@ -407,16 +488,19 @@ export default function TrackOrderPage() {
           text-decoration: none;
           font-weight: bold;
         }
+
         .trackingHelp {
           margin-top: 22px;
           font-size: 13px;
           color: #777;
           line-height: 1.6;
         }
+
         .trackingHelp a {
           color: #172944;
           font-weight: bold;
         }
+
         .trackingFooter {
           text-align: center;
           margin-top: 38px;
@@ -425,10 +509,12 @@ export default function TrackOrderPage() {
           letter-spacing: 2px;
           line-height: 2;
         }
+
         @media (max-width: 480px) {
           .trackingCard {
             padding: 21px;
           }
+
           .trackingDetail {
             font-size: 12px;
           }
@@ -437,4 +523,3 @@ export default function TrackOrderPage() {
     </main>
   );
 }
-
