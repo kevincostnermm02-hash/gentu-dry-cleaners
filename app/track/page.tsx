@@ -1,7 +1,7 @@
 
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import { supabase } from "../../lib/supabase";
 
 type Order = {
@@ -30,13 +30,16 @@ export default function TrackPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  async function handleTrack(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  async function trackOrder(number: string) {
+    const cleanNumber = number.trim();
 
-    const number = orderNumber.trim();
-
-    if (!number) {
+    if (!cleanNumber) {
       setError("Please enter your order number.");
+      return;
+    }
+
+    if (!supabase) {
+      setError("Connection is unavailable. Please try again later.");
       return;
     }
 
@@ -44,21 +47,14 @@ export default function TrackPage() {
     setError("");
     setOrder(null);
 
-    if (!supabase) {
-      setLoading(false);
-      setError("Connection is unavailable. Please try again later.");
-      return;
-    }
-
     try {
       const { data, error: trackingError } = await supabase.rpc(
         "track_order",
-        { p_order_number: number }
+        { p_order_number: cleanNumber }
       );
 
       if (trackingError) {
         setError("We could not check your order. Please try again.");
-        setLoading(false);
         return;
       }
 
@@ -67,16 +63,31 @@ export default function TrackPage() {
 
       if (!foundOrder) {
         setError("Order not found. Please check your order number.");
-        setLoading(false);
         return;
       }
 
       setOrder(foundOrder);
-      setLoading(false);
     } catch {
       setError("Something went wrong. Please try again.");
+    } finally {
       setLoading(false);
     }
+  }
+
+  // Automatically load an order number supplied in the URL.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const numberFromUrl = params.get("order");
+
+    if (numberFromUrl) {
+      setOrderNumber(numberFromUrl);
+      void trackOrder(numberFromUrl);
+    }
+  }, []);
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    void trackOrder(orderNumber);
   }
 
   const currentStatus = order?.status?.toLowerCase();
@@ -90,12 +101,8 @@ export default function TrackPage() {
   return (
     <main className="trackingPage">
       <header className="topBar">
-        <a href="/" className="brand">
-          GENTU'S
-        </a>
-        <a href="/" className="backLink">
-          ← Home
-        </a>
+        <a href="/" className="brand">GENTU'S</a>
+        <a href="/" className="backLink">← Home</a>
       </header>
 
       <section className="intro">
@@ -107,7 +114,7 @@ export default function TrackPage() {
       </section>
 
       <section className="searchCard">
-        <form onSubmit={handleTrack}>
+        <form onSubmit={handleSubmit}>
           <label htmlFor="orderNumber">Your order number</label>
 
           <input
